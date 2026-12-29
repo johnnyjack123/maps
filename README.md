@@ -2,9 +2,15 @@
 
 Kartendienst auf Basis offener Daten, gebaut mit Flutter und MapLibre.
 Kann bisher: Karte in einem hellen, an Google Maps angelehnten Stil, Suche nach Orten und Adressen,
-Ortskarte, Routen mit Auto, Fahrrad und zu Fuß, eigener Standort. Ein eigener Server ist nicht nötig.
+Ortskarte, Routen mit Auto, Fahrrad und zu Fuß, eigener Standort, [teilbare Links](docs/links.md). Ein
+eigener Server ist nicht nötig.
 
-## Starten
+## Installieren
+
+Die neueste Version liegt unter [Releases](https://github.com/johnnyjack123/maps/releases/latest):
+Setup-Dateien für Windows (ARM und Intel/AMD) und eine APK für Android.
+
+## Aus dem Quellcode starten
 
     flutter run -d chrome
     flutter run -d windows
@@ -35,14 +41,29 @@ Was wo auf der Seite steht und warum: [`docs/ui-plan.md`](docs/ui-plan.md).
 | `lib/l10n/app_de.arb` | alle Texte; `flutter gen-l10n` erzeugt den Code dazu |
 | `lib/places/`, `lib/routing/` | Anbindung von Photon und Valhalla |
 | `lib/location/` | Standort des Geräts |
+| `lib/links/map_link.dart` | teilbare Links, Aufbau in [`docs/links.md`](docs/links.md) |
 | `lib/map/map_view.dart` | Karte mit Route, Nadel und Standort |
 | `lib/map/map_palette.dart` | alle Kartenfarben |
 | `lib/map/map_style.dart` | Straßenbreiten, Ebenen und Beschriftungen |
 | `lib/map/poi_catalog.dart` | welche Orte mit welchem Pin erscheinen |
 | `tool/sprite/` | erzeugt Pins und Straßenschilder (`npm install && npm run build`) |
+| `windows/installer/` | Setup für Windows |
 | `tool/pan_benchmark.dart` | misst, wie flüssig die Karte beim Schwenken läuft |
 | `third_party/` | angepasstes Kartenpaket, siehe `third_party/README.md` |
 | `tool/export_style.dart` | gibt den Stil als JSON aus, etwa für den Editor Maputnik |
+
+## Releases
+
+Jeder Push auf `main` läuft durch `.github/workflows/release.yml`: Tests, Builds für Windows ARM64,
+Windows x64 und Android ARM64, danach ein Release `0.1.<Nummer>`. Änderungen nur an Markdown-Dateien
+oder in `docs/` lösen keines aus. Die Windows-Setups werden dabei installiert und mit zwei Links geprüft;
+die Screenshots davon hängen am Lauf der Action.
+
+Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. Einmalig einrichten:
+
+    powershell -ExecutionPolicy Bypass -File tool\android-signing-key.ps1
+
+„Android check“ im Reiter Actions startet die App bei Bedarf in einem Emulator und öffnet dort Links.
 
 ## Quellen und Lizenzen
 

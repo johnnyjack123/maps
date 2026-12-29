@@ -1,0 +1,150 @@
+# Tests and builds every push to main and publishes it as a release:
+# Windows arm64 and x64 as setup files, Android arm64 as an APK.
+#
+# All jobs run at once, each Windows build on a machine of its own
+# architecture. The release waits until every one of them has passed.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+# The build jobs run code of the dependencies, so only the last one may write.
+permissions:
+  contents: read
+
+# A push waits for the run before it, so that no started release is lost.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: 3.50.4
+  VERSION: 0.1.${{ github.run_number }}
+  BUILD_NUMBER: ${{ github.run_number }}
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+        with: { version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: flutter analyze
+      - run: flutter test
+
+  windows:
+    name: Windows ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-11-arm, arch: arm64 }
+          - { runner: windows-latest, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/flutter
+        with: { version: '${{ env.FLUTTER_VERSION }}' }
+      - run: flutter build windows --release --build-name $env:VERSION --build-number $env:BUILD_NUMBER
+      - name: Build the setup file
+        run: >-
+          windows/installer/build-installer.ps1 -Arch ${{ matrix.arch }} -Version $env:VERSION
+          -BuildDir build/windows/${{ matrix.arch }}/runner/Release -OutDir dist
+      - name: Install it and open links
+        run: windows/installer/test-installer.ps1 -Setup dist/maps-$env:VERSION-windows-${{ matrix.arch }}-setup.exe -OutDir screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows-${{ matrix.arch }}
+          path: screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with: { name: 'maps-windows-${{ matrix.arch }}', path: 'dist/*.exe', retention-days: 14 }
+
+  android:
+    name: Android arm64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: ./.github/actions/flutter
+        with: { version: '${{ env.FLUTTER_VERSION }}' }
+      # Android installs an update only over an app signed with the same key.
+      # tool/android-signing-key.ps1 stores one in the repository's secrets.
+      # Until then a key from the Actions cache stands in; it changes when the
+      # cache expires (unused for 7 days), and the app must be reinstalled.
+      - uses: actions/cache@v4
+        with: { path: ~/maps-ci.keystore, key: android-ci-keystore-v1 }
+      - name: Choose the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            keystore="$RUNNER_TEMP/maps.keystore" password="$KEYSTORE_PASSWORD" alias=maps
+            echo "$KEYSTORE_BASE64" | base64 -d > "$keystore"
+          else
+            echo "::warning::No signing key in the secrets: a stand-in from the cache signs this APK."
+            # As strong as a debug key: it only keeps updates installable.
+            keystore="$HOME/maps-ci.keystore" password=android alias=maps-ci
+            [ -f "$keystore" ] || keytool -genkeypair -keystore "$keystore" -storepass "$password" \
+              -alias "$alias" -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=maps CI"
+          fi
+          # Fail here, with a reason, rather than deep inside Gradle.
+          keytool -list -keystore "$keystore" -storepass "$password" -alias "$alias" > /dev/null \
+            || { echo "::error::The signing key can't be opened: check the ANDROID_KEYSTORE_* secrets."; exit 1; }
+          {
+            echo "MAPS_KEYSTORE=$keystore"
+            echo "MAPS_KEYSTORE_PASSWORD=$password"
+            echo "MAPS_KEY_ALIAS=$alias"
+          } >> "$GITHUB_ENV"
+      - run: >-
+          flutter build apk --release --target-platform android-arm64
+          --build-name "$VERSION" --build-number "$BUILD_NUMBER"
+      - name: Name the APK and show its signer
+        run: |
+          mkdir dist
+          apk="dist/maps-$VERSION-android-arm64.apk"
+          mv build/app/outputs/flutter-apk/app-release.apk "$apk"
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "$apk" | grep -i "SHA-256" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: maps-android-arm64, path: 'dist/*.apk', retention-days: 14 }
+
+  release:
+    name: Publish
+    if: github.ref == 'refs/heads/main'
+    needs: [test, windows, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, pattern: 'maps-*', merge-multiple: true }
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          | Gerät | Datei |
+          |---|---|
+          | Windows auf ARM (Snapdragon) | \`maps-$VERSION-windows-arm64-setup.exe\` |
+          | Windows mit Intel oder AMD | \`maps-$VERSION-windows-x64-setup.exe\` |
+          | Android | \`maps-$VERSION-android-arm64.apk\` |
+
+          Windows warnt vor einem unbekannten Herausgeber, weil die App nicht signiert ist: *Weitere Informationen*, dann *Trotzdem ausführen*.
+          NOTES
+          gh release create "v$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Maps $VERSION" --notes-file notes.md --generate-notes --latest

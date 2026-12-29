@@ -1,0 +1,18 @@
+name: Install Flutter
+description: Works on every runner; Flutter offers no ready-made archive for Windows on ARM.
+inputs:
+  version:
+    description: A release of Flutter, such as 3.50.4
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        git clone --quiet --depth 1 --branch $env:VERSION https://github.com/flutter/flutter.git "$env:RUNNER_TEMP/flutter"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "$env:RUNNER_TEMP/flutter/bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+    - shell: pwsh
+      run: flutter --version
