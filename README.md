@@ -1,0 +1,56 @@
+# Maps
+
+Kartendienst auf Basis offener Daten, gebaut mit Flutter und MapLibre.
+Kann bisher: Karte in einem hellen, an Google Maps angelehnten Stil, Suche nach Orten und Adressen,
+Ortskarte, Routen mit Auto, Fahrrad und zu Fuß, eigener Standort. Ein eigener Server ist nicht nötig.
+
+## Starten
+
+    flutter run -d chrome
+    flutter run -d windows
+
+## Dienste
+
+| Aufgabe | Dienst | Regeln |
+|---|---|---|
+| Suche | [Photon](https://github.com/komoot/photon), Server von Komoot | nur sehr wenige Anfragen, sonst eigener Server |
+| Routen | [Valhalla](https://valhalla.github.io/valhalla/), Server von [FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) | im Schnitt höchstens 10 Anfragen pro Minute, über alle Nutzer zusammen |
+
+Für dich und ein paar Leute reicht das. Vor einer Veröffentlichung braucht die App eigene oder bezahlte
+Server. Andere Adressen gehen ohne Codeänderung:
+
+    flutter run -d chrome --dart-define=SEARCH_URL=https://… --dart-define=ROUTING_URL=https://…
+
+`CLIENT_ID` legt genauso fest, mit welchem Namen sich die App bei den Diensten meldet.
+
+## Aufbau
+
+Was wo auf der Seite steht und warum: [`docs/ui-plan.md`](docs/ui-plan.md).
+
+| Datei | Inhalt |
+|---|---|
+| `lib/app/maps_session.dart` | Zustand der Seite: Suche, Ort, Route |
+| `lib/ui/` | Suchleiste, Ortskarte, Routenliste, Kartenknöpfe |
+| `lib/design/` | Farben, Abstände und Theme der Oberfläche |
+| `lib/l10n/app_de.arb` | alle Texte; `flutter gen-l10n` erzeugt den Code dazu |
+| `lib/places/`, `lib/routing/` | Anbindung von Photon und Valhalla |
+| `lib/location/` | Standort des Geräts |
+| `lib/map/map_view.dart` | Karte mit Route, Nadel und Standort |
+| `lib/map/map_palette.dart` | alle Kartenfarben |
+| `lib/map/map_style.dart` | Straßenbreiten, Ebenen und Beschriftungen |
+| `lib/map/poi_catalog.dart` | welche Orte mit welchem Pin erscheinen |
+| `tool/sprite/` | erzeugt Pins und Straßenschilder (`npm install && npm run build`) |
+| `tool/pan_benchmark.dart` | misst, wie flüssig die Karte beim Schwenken läuft |
+| `third_party/` | angepasstes Kartenpaket, siehe `third_party/README.md` |
+| `tool/export_style.dart` | gibt den Stil als JSON aus, etwa für den Editor Maputnik |
+
+## Quellen und Lizenzen
+
+- Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Schema © OpenMapTiles, Kacheln von OpenFreeMap
+- Landschaftsfarben bis Zoom 12: Kacheln von VersaTiles (ODbL, CC BY 4.0), © OpenStreetMap-Mitwirkende,
+  © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+  VersaTiles bittet um eine kurze Nachricht, bevor eine App mit ihrem Server veröffentlicht wird
+  ([Bedingungen](https://versatiles.org/terms/)).
+- Schrift: Roboto (Apache 2.0), als Kartenschrift aufbereitet von VersaTiles
+- Suche und Routen: © OpenStreetMap-Mitwirkende (ODbL)
+- Symbole: Maki von Mapbox (CC0)

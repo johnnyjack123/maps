@@ -1,0 +1,63 @@
+name: maplibre_native
+description: "The implementation of the Flutter MapLibre plugin for every platform, rendering with mln-rs through maplibre-native-ffi."
+version: 0.5.0
+repository: https://github.com/maplibre/flutter-maplibre
+issue_tracker: https://github.com/maplibre/flutter-maplibre/issues
+homepage: https://maplibre.org/flutter-maplibre
+documentation: https://maplibre.org/flutter-maplibre/docs/
+
+platforms: { android: , ios: , linux: , macos: , web: , windows: }
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  ffi: ^2.1.4
+  flutter: { sdk: flutter }
+  flutter_web_plugins: { sdk: flutter }
+  geobase: ^1.5.0
+  jni: ^1.2.0
+  maplibre_native_ffi: 0.202612.5
+  maplibre_platform_interface: ^0.5.0
+  path_provider: ^2.1.5
+  web: ^1.0.0
+
+dev_dependencies:
+  flutter_test: { sdk: flutter }
+  very_good_analysis: ^10.0.0
+
+flutter:
+  assets:
+    - assets/notices/
+  plugin:
+    implements: maplibre
+    platforms:
+      android:
+        package: org.maplibre.maplibre_native
+        pluginClass: MaplibreNativePlugin
+        dartPluginClass: MapLibrePluginNative
+        dartFileName: 'src/maplibre_plugin.dart'
+      ios:
+        pluginClass: MaplibreNativePlugin
+        dartPluginClass: MapLibrePluginNative
+        dartFileName: 'src/maplibre_plugin.dart'
+        sharedDarwinSource: true
+      linux:
+        pluginClass: MaplibreNativePlugin
+        dartPluginClass: MapLibrePluginNative
+        dartFileName: 'src/maplibre_plugin.dart'
+      macos:
+        pluginClass: MaplibreNativePlugin
+        dartPluginClass: MapLibrePluginNative
+        dartFileName: 'src/maplibre_plugin.dart'
+        sharedDarwinSource: true
+      windows:
+        pluginClass: MaplibreNativePluginCApi
+        dartPluginClass: MapLibrePluginNative
+        dartFileName: 'src/maplibre_plugin.dart'
+      web:
+        pluginClass: MapLibrePluginWeb
+        fileName: src/web/maplibre_plugin.dart

@@ -1,0 +1,65 @@
+# maplibre_native
+
+The implementation of [maplibre](https://pub.dev/packages/maplibre) for
+Android, iOS, macOS, Windows, Linux and web.
+
+It renders with [mln-rs](https://github.com/maplibre/mln-rs), an official MapLibre
+map engine written in Rust, through the
+[maplibre-native-ffi C API](https://github.com/maplibre/maplibre-native-ffi)
+and its Dart binding
+[maplibre_native_ffi](https://pub.dev/packages/maplibre_native_ffi), whose
+build hook downloads the prebuilt C library, and shows each map as a Flutter
+`Texture`. On web it runs the WebAssembly build of maplibre-native-ffi,
+loaded with the first map, and shows each map in a canvas.
+
+| Platform | Rendering                                                                   |
+|----------|-----------------------------------------------------------------------------|
+| Windows  | Vulkan into DXGI shared textures, copied for Flutter, or CPU readback       |
+| Android  | OpenGL ES on the Surface of a Flutter `SurfaceProducer`                     |
+| iOS      | Metal into IOSurfaces that Flutter samples                                  |
+| macOS    | Metal into IOSurfaces that Flutter samples                                  |
+| Linux    | Vulkan into exported memory that OpenGL imports for Flutter, or CPU readback |
+| Web      | WebGL 2 into a canvas that an `HtmlElementView` shows                       |
+
+## Android
+
+- Renders with OpenGL ES 3.0 by default, and needs API level 24 or later.
+
+## iOS and macOS
+
+- Render with Metal, on iOS 15 and macOS 14.3 or later, the
+  minimums of the C library.
+- The plugin is a Swift Package Manager package only, without a podspec.
+  Flutter uses Swift Package Manager by default since 3.44, so apps need no
+  setup for it.
+- The C library is published for iOS devices, arm64 simulators, and Macs
+  (Apple silicon and Intel). iOS apps exclude the x86_64 simulator slice
+  with `EXCLUDED_ARCHS`, as the example's xcconfigs do.
+- Sandboxed macOS apps need the `com.apple.security.network.client`
+  entitlement to load styles and tiles.
+
+## Linux
+
+- Renders with Vulkan 1.1. Frames reach Flutter without a CPU copy when
+  OpenGL has `GL_EXT_memory_object_fd` and runs on the same GPU as Vulkan,
+  and when Dart runs on the GTK main thread. Otherwise they are read
+  back into a pixel buffer texture.
+- Building needs the GTK and libepoxy development packages
+  (`libgtk-3-dev libepoxy-dev` on Debian and Ubuntu), and running needs a
+  Vulkan driver.
+- `MAPLIBRE_NATIVE_DISABLE_ZERO_COPY=1` forces the CPU readback, on Linux and
+  Windows.
+
+## Building the C library locally
+
+By default the build hook of `maplibre_native_ffi` downloads the C library of
+the release it was published with. To use a local build of
+[maplibre-native-ffi](https://github.com/maplibre/maplibre-native-ffi)
+instead, name its build root in the root `pubspec.yaml`:
+
+```yaml
+hooks:
+  user_defines:
+    maplibre_native_ffi:
+      local_build: ../maplibre-native-ffi/build
+```

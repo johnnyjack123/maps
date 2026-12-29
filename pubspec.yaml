@@ -1,0 +1,46 @@
+name: maps
+description: "Open map app with a clean, modern base map."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  geolocator: ^14.2.0
+  http: ^1.6.0
+  intl: any
+  maplibre: ^0.5.0
+  material_ui: ^1.1.0
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+# Fixes slow panning on Windows with GPUs whose Vulkan driver can't share
+# textures, see third_party/README.md.
+dependency_overrides:
+  maplibre_native:
+    path: third_party/maplibre_native
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/map/sprite/
+    - assets/map/fonts/roboto_regular/
+    - assets/map/fonts/roboto_medium/
+
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
