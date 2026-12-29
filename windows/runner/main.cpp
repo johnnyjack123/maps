@@ -2,11 +2,17 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include "app_links/app_links_plugin_c_api.h"
 #include "flutter_window.h"
 #include "utils.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
+  // Windows starts the app anew for every link; one window is enough.
+  if (SendAppLinkToInstance()) {
+    return EXIT_SUCCESS;
+  }
+
   // Windows 11 may stop honoring precise timers once the window was minimized or
   // covered. The map paces its frames with timers of a few milliseconds, so it
   // would drop from 60 to about 37 frames per second.

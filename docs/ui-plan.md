@@ -55,6 +55,9 @@ Jede Sache hat genau einen Platz.
 | Auto, Rad, zu Fuß | Leiste unter den Routenfeldern |
 | Alternativen | Liste im Inhalt; Antippen der grauen Linie wählt dieselbe Alternative |
 | Wegbeschreibung | unter der gewählten Route |
+| Ort teilen | Ortskarte, neben „Route“ |
+| Route teilen | Knopf in der Zeile „Wegbeschreibung“ |
+| Geteilten Link öffnen | anklicken oder ins Suchfeld einfügen, siehe [`links.md`](links.md) |
 | Hinweis „ohne aktuellen Verkehr“, Herkunft der Route, Kartenfehler melden | Fußzeile der Routenliste |
 
 ## Gesten auf der Karte
@@ -72,6 +75,7 @@ Jede Sache hat genau einen Platz.
 - **Ortskarte:** Name bekannt und Adresse lädt, Adresse da, keine Adresse gefunden
 - **Route:** Feld fehlt, lädt, Ergebnis, zu weit für das Verkehrsmittel, kein Weg, kein Netz, Dienst überlastet
 - **Standort:** aus, sucht, an, nicht erlaubt, am Gerät ausgeschaltet
+- **Geteilter Link:** Ort, vollständige Route, Route ohne bekannten Start (fragt danach), nicht lesbar
 
 Jeder Fehler nennt den nächsten Schritt: „Erneut versuchen“ oder was zu ändern ist.
 
@@ -97,7 +101,6 @@ Auto, Fahrrad, Zu Fuß heißen überall so.
 | Navigation mit Ansagen | Knopf „Start“ an der gewählten Route, eigene Vollbildansicht | nein |
 | Dunkle Karte, Satellit | Kartenknopf „Ebenen“ | nein |
 | Offline-Gebiete, Einstellungen | Menüknopf links im Suchfeld (statt der Lupe) | nein |
-| Link auf Ort oder Route teilen | Aktion neben „Route“ auf der Ortskarte | nein |
 
 ## Entscheidungen
 
@@ -107,8 +110,9 @@ Auto, Fahrrad, Zu Fuß heißen überall so.
 - **Blatt und Tastatur** sind am Handy nie gleichzeitig zu sehen.
 - **Start und Ziel sind eine Liste von Stopps**, damit Zwischenziele später nur weitere Zeilen sind.
 - **Ein Ort merkt sich seine OpenStreetMap-Kennung**, falls bekannt. Favoriten und Links brauchen sie.
-- **Noch offen:** Ort und Route in der Adresszeile der Website. Das ergibt teilbare Links und ist der
-  sinnvollste nächste Schritt nach dieser Version.
+- **Teilen:** Handys zeigen ihr Teilen-Menü, Computer kopieren den Link.
+- **Links haben ein eigenes Schema** (`jjmaps://`) statt einer Webadresse, weil es keine Website gibt.
+  Gibt es später eine, kann sie dieselben Angaben in ihrer Adresse verwenden.
 
 ## Herkunft der bisherigen Teile
 

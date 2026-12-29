@@ -4,9 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app/maps_session.dart';
 import '../design/app_tokens.dart';
 import '../l10n/app_strings.dart';
+import '../links/map_link.dart';
 import '../routing/route_draft.dart';
 import '../routing/route_plan.dart';
 import 'place_text.dart';
+import 'share_link.dart';
 import 'status_message.dart';
 
 /// The routes to choose from and the steps of the chosen one.
@@ -73,11 +75,28 @@ class RouteResults extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.l,
-              AppSpacing.m,
-              AppSpacing.l,
               AppSpacing.xs,
+              AppSpacing.xs,
+              0,
             ),
-            child: Text(strings.routeSteps, style: theme.textTheme.titleMedium),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.routeSteps,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: strings.routeShare,
+                  onPressed: () => shareLink(
+                    context,
+                    RouteLink(stops: route.stops, mode: route.mode),
+                  ),
+                  icon: const Icon(Icons.share, size: AppSizes.iconSmall),
+                ),
+              ],
+            ),
           ),
           for (final step in route.option!.steps)
             _StepTile(step: step, onTap: () => session.showStep(step)),

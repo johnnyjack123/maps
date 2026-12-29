@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/maps_session.dart';
 import '../design/app_tokens.dart';
 import '../l10n/app_strings.dart';
+import '../links/map_link.dart';
 import '../map/map_commands.dart';
 import '../map/map_view.dart';
 import '../routing/route_draft.dart';
@@ -23,9 +25,12 @@ import 'suggestion_list.dart';
 ///
 /// docs/ui-plan.md says what belongs where.
 class HomePage extends StatefulWidget {
-  const HomePage({required this.session, this.map, super.key});
+  const HomePage({required this.session, this.links, this.map, super.key});
 
   final MapsSession session;
+
+  /// Links that the operating system hands to the app.
+  final Stream<String>? links;
 
   /// Replaces the map in tests.
   final Widget? map;
@@ -48,12 +53,15 @@ class _HomePageState extends State<HomePage> {
   double _headerHeight = 0;
   double _cardHeight = 0;
 
+  StreamSubscription<String>? _links;
+
   MapsSession get _session => widget.session;
 
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    _links = widget.links?.listen(_onLink);
   }
 
   @override
@@ -64,10 +72,25 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    unawaited(_links?.cancel());
     HardwareKeyboard.instance.removeHandler(_onKey);
     _commands.dispose();
     _sheetHeight.dispose();
     super.dispose();
+  }
+
+  void _onLink(String text) {
+    // Browsers report the address of the website here.
+    if (!MapLink.isIn(text)) return;
+    if (MapLink.find(text) case final link?) return _session.openLink(link);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.of(context).linkInvalid),
+          duration: AppDurations.message,
+        ),
+      );
   }
 
   /// Escape works wherever the focus is, also on the map.

@@ -59,6 +59,10 @@ class AppStringsDe extends AppStrings {
   String get retry => 'Erneut versuchen';
 
   @override
+  String get copyFailed =>
+      'Kopieren hat nicht geklappt. Erlaube den Zugriff auf die Zwischenablage.';
+
+  @override
   String get placeRoute => 'Route';
 
   @override
@@ -74,6 +78,31 @@ class AppStringsDe extends AppStrings {
   String get placeAddressFailed => 'Adresse nicht geladen';
 
   @override
+  String get share => 'Teilen';
+
+  @override
+  String get shareCopied => 'Link kopiert';
+
+  @override
+  String shareRoute(String start, String destination) {
+    return 'Route von $start nach $destination';
+  }
+
+  @override
+  String shareRouteFrom(String start) {
+    return 'Route von $start';
+  }
+
+  @override
+  String shareRouteTo(String destination) {
+    return 'Route nach $destination';
+  }
+
+  @override
+  String get linkInvalid =>
+      'Dieser Link ist unvollständig oder braucht eine neuere Version der App.';
+
+  @override
   String get routePlan => 'Route planen';
 
   @override
@@ -87,6 +116,9 @@ class AppStringsDe extends AppStrings {
 
   @override
   String get routeDestinationHint => 'Ziel wählen';
+
+  @override
+  String get routeShare => 'Route teilen';
 
   @override
   String get routeSwap => 'Start und Ziel tauschen';

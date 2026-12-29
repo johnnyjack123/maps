@@ -104,7 +104,9 @@ class _MapViewState extends State<MapView> {
     style.sources.updateGeoJsonData(source, GeoJsonData.json(data)),
   );
 
-  Future<void> _onFocus() async {
+  void _onFocus() => unawaited(_moveToFocus());
+
+  Future<void> _moveToFocus({bool jump = false}) async {
     final focus = _session.focus.value;
     // The panel that goes with the place or route is laid out in the next
     // frame and reports its size, and with it the map's padding, after that.
@@ -114,12 +116,14 @@ class _MapViewState extends State<MapView> {
     final commands = widget.commands;
     switch (focus) {
       case FocusPlace(:final place, keepView: true):
-        if (_isHidden(place.position)) commands.show(place.position);
+        if (_isHidden(place.position)) {
+          commands.show(place.position, jump: jump);
+        }
       case FocusPlace(:final place):
         if (place.bounds case final bounds?) {
-          commands.fit(bounds, maxZoom: _addressZoom + 1);
+          commands.fit(bounds, maxZoom: _addressZoom + 1, jump: jump);
         } else {
-          commands.show(place.position, minZoom: _addressZoom);
+          commands.show(place.position, minZoom: _addressZoom, jump: jump);
         }
       case FocusRoute(:final bounds):
         commands.fit(
@@ -128,9 +132,10 @@ class _MapViewState extends State<MapView> {
           margin: const EdgeInsets.all(AppSizes.routeMargin)
               .copyWith(right: AppSizes.routeMargin + AppSizes.touchTarget),
           maxZoom: _addressZoom,
+          jump: jump,
         );
       case FocusStep(:final position):
-        commands.show(position, minZoom: _addressZoom + 1);
+        commands.show(position, minZoom: _addressZoom + 1, jump: jump);
       case null:
     }
   }
@@ -201,6 +206,8 @@ class _MapViewState extends State<MapView> {
         onMapCreated: (controller) {
           commands.controller = controller;
           _onCameraMoveEnd();
+          // The app was opened with a link, before there was a map to move.
+          unawaited(_moveToFocus(jump: true));
         },
         onStyleLoaded: _onStyleLoaded,
         onClick: _onClick,

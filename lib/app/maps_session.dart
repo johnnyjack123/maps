@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
 
+import '../links/map_link.dart';
 import '../location/location_controller.dart';
 import '../places/photon_client.dart';
 import '../places/place.dart';
@@ -121,6 +122,22 @@ class MapsSession extends ChangeNotifier {
   }
 
   // Search
+
+  /// Handles [text] from a search field: a link that was pasted opens at once
+  /// and returns true, anything else is searched for.
+  bool type(String text) {
+    final link = MapLink.find(text);
+    if (link == null) {
+      search.type(text);
+      return false;
+    }
+    if (link case PlaceLink(:final place)) {
+      choose(place);
+    } else {
+      openLink(link);
+    }
+    return true;
+  }
 
   void openSearch(SearchTarget target) {
     if (_target == target && !_isPicking) return;
@@ -250,14 +267,38 @@ class MapsSession extends ChangeNotifier {
     _ => '',
   };
 
+  // Links
+
+  /// Shows what [link] leads to instead of the current place and route.
+  void openLink(MapLink link) {
+    _routeRequest++;
+    _route = null;
+    switch (link) {
+      case PlaceLink(:final place):
+        showPlace(place);
+      case RouteLink(:final stops, :final mode):
+        _addressRequest++;
+        _place = null;
+        _lastMode = mode;
+        _planRoute(stops);
+    }
+  }
+
   // Route
 
   /// Plans a route to [destination], from the user's position if it is known.
-  void openRoute({Place? destination}) {
+  void openRoute({Place? destination}) => _planRoute([null, destination]);
+
+  /// Plans a route along [stops], with the user's position, if it is known, in
+  /// place of the first empty one.
+  void _planRoute(List<Place?> stops) {
     final here = location.position;
-    final hasStart = here != null && !(destination?.isMyLocation ?? false);
+    final empty = stops.indexOf(null);
     _route = RouteDraft(
-      stops: [if (hasStart) Place.myLocation(here) else null, destination],
+      stops: [
+        for (final (index, stop) in stops.indexed)
+          index == empty && here != null ? Place.myLocation(here) : stop,
+      ],
       mode: _lastMode,
     );
     _continueRoute();

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:maplibre/maplibre.dart';
 import 'package:maps/app/maps_session.dart';
+import 'package:maps/links/map_link.dart';
 import 'package:maps/location/location_controller.dart';
 import 'package:maps/places/place.dart';
 import 'package:maps/places/place_search.dart';
@@ -155,5 +156,48 @@ void main() {
       ..tapMap(_here, _museum)
       ..pinMap(_here);
     expect(session.route!.status, RouteStatus.ready);
+  });
+
+  test('a link to a place replaces a route and finds the address', () async {
+    final session = services.session(
+      location: FakeLocation(position: _here, status: LocationStatus.on),
+    )..openRoute(destination: _museum);
+    session.openLink(MapLink.find('jjmaps://place?at=51.04,13.73,Hbf')!);
+    expect((session.route, session.place!.name), (null, 'Hbf'));
+    await pumpEventQueue();
+    expect(session.route, isNull);
+    expect(session.addressStatus, AddressStatus.known);
+    expect(session.place!.address.isEmpty, isFalse);
+  });
+
+  test('a link to a route starts where its reader is', () async {
+    const url = 'jjmaps://route?by=foot&stop=&stop=51.16,13.47,Dom';
+    final session = services.session(
+      location: FakeLocation(position: _here, status: LocationStatus.on),
+    )..openLink(MapLink.find(url)!);
+    expect(session.route!.mode, TravelMode.foot);
+    expect(session.route!.stops.first!.position, _here);
+    await pumpEventQueue();
+    expect(session.route!.status, RouteStatus.ready);
+
+    final unknown = services.session()..openLink(MapLink.find(url)!);
+    expect(unknown.target, const StopTarget(0));
+    expect(unknown.route!.stops.last!.name, 'Dom');
+  });
+
+  test('a pasted link opens instead of being searched for', () async {
+    final session = services.session()..openSearch(const ExploreTarget());
+    expect(session.type('Dom jjmaps://place?at=51.16,13.47,Dom'), isTrue);
+    expect((session.target, session.place!.name), (null, 'Dom'));
+    await pumpEventQueue();
+    expect(services.requests.single.url.path, '/reverse');
+
+    // In a field of the route it fills that field.
+    session.openRoute(destination: _museum);
+    expect(session.target, const StopTarget(0));
+    session.type('jjmaps://place?at=51,13.7,Start');
+    expect(session.route!.stops.first!.name, 'Start');
+    expect(session.route!.stops.last, _museum);
+    await pumpEventQueue();
   });
 }

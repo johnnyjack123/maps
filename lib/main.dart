@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
@@ -19,14 +20,16 @@ void main() {
         routes: ValhallaClient(client),
         location: LocationController(),
       ),
+      links: AppLinks().stringLinkStream,
     ),
   );
 }
 
 class MapsApp extends StatelessWidget {
-  const MapsApp({required this.session, this.map, super.key});
+  const MapsApp({required this.session, this.links, this.map, super.key});
 
   final MapsSession session;
+  final Stream<String>? links;
 
   /// Stands in for the map in tests, which can't render it.
   final Widget? map;
@@ -38,6 +41,6 @@ class MapsApp extends StatelessWidget {
     localizationsDelegates: AppStrings.localizationsDelegates,
     supportedLocales: AppStrings.supportedLocales,
     theme: buildAppTheme(),
-    home: HomePage(session: session, map: map),
+    home: HomePage(session: session, links: links, map: map),
   );
 }

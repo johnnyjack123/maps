@@ -31,13 +31,19 @@ class MapCommands {
       _move(const CameraUpdate.position(bearing: 0, pitch: 0), _glide);
 
   /// Centers [position], zooming in to at least [minZoom].
-  void show(Geographic position, {double minZoom = 0}) {
+  ///
+  /// With [jump], here and in [fit], the map is there at once.
+  void show(Geographic position, {double minZoom = 0, bool jump = false}) {
     final zoom = controller?.camera?.zoom;
     if (zoom == null) return;
     if (zoom >= minZoom) {
-      _move(CameraUpdate.position(center: position), _glide);
+      _move(CameraUpdate.position(center: position), _glide, jump: jump);
     } else {
-      _move(CameraUpdate.position(center: position, zoom: minZoom), _fly);
+      _move(
+        CameraUpdate.position(center: position, zoom: minZoom),
+        _fly,
+        jump: jump,
+      );
     }
   }
 
@@ -45,16 +51,22 @@ class MapCommands {
     GeoBox bounds, {
     EdgeInsets margin = EdgeInsets.zero,
     double? maxZoom,
+    bool jump = false,
   }) => _move(
     CameraUpdate.bounds(bounds, margin: margin, maxZoom: maxZoom),
     _fly,
+    jump: jump,
   );
 
-  void _move(CameraUpdate update, CameraAnimation animation) {
+  void _move(
+    CameraUpdate update,
+    CameraAnimation animation, {
+    bool jump = false,
+  }) {
     final controller = this.controller;
     if (controller == null) return;
     unawaited(
-      reduceMotion
+      reduceMotion || jump
           ? controller.moveCamera(update)
           : controller.animateCamera(update, animation: animation),
     );

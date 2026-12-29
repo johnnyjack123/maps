@@ -181,6 +181,12 @@ abstract class AppStrings {
   /// **'Erneut versuchen'**
   String get retry;
 
+  /// No description provided for @copyFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren hat nicht geklappt. Erlaube den Zugriff auf die Zwischenablage.'**
+  String get copyFailed;
+
   /// No description provided for @placeRoute.
   ///
   /// In de, this message translates to:
@@ -211,6 +217,42 @@ abstract class AppStrings {
   /// **'Adresse nicht geladen'**
   String get placeAddressFailed;
 
+  /// No description provided for @share.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get share;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Link kopiert'**
+  String get shareCopied;
+
+  /// No description provided for @shareRoute.
+  ///
+  /// In de, this message translates to:
+  /// **'Route von {start} nach {destination}'**
+  String shareRoute(String start, String destination);
+
+  /// No description provided for @shareRouteFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Route von {start}'**
+  String shareRouteFrom(String start);
+
+  /// No description provided for @shareRouteTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Route nach {destination}'**
+  String shareRouteTo(String destination);
+
+  /// No description provided for @linkInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Link ist unvollständig oder braucht eine neuere Version der App.'**
+  String get linkInvalid;
+
   /// No description provided for @routePlan.
   ///
   /// In de, this message translates to:
@@ -240,6 +282,12 @@ abstract class AppStrings {
   /// In de, this message translates to:
   /// **'Ziel wählen'**
   String get routeDestinationHint;
+
+  /// No description provided for @routeShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Route teilen'**
+  String get routeShare;
 
   /// No description provided for @routeSwap.
   ///

@@ -75,6 +75,11 @@ class _PlaceFieldState extends State<PlaceField> {
     if (_focus.hasFocus) widget.session.openSearch(widget.target);
   }
 
+  void _onChanged(String text) {
+    // A link whose route still lacks this very stop leaves the field active.
+    if (widget.session.type(text) && _active) _text.clear();
+  }
+
   void _sync() {
     if (widget.session.isPicking) _focus.unfocus();
     if (_active == _isTarget) return;
@@ -108,7 +113,7 @@ class _PlaceFieldState extends State<PlaceField> {
         // A tap elsewhere is a tap on a suggestion or on the map, and both
         // decide themselves whether the search ends.
         onTapOutside: (_) {},
-        onChanged: search.type,
+        onChanged: _onChanged,
         onSubmitted: (_) => widget.session.submitSearch(),
         textInputAction: TextInputAction.search,
         autocorrect: false,

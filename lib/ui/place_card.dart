@@ -1,11 +1,13 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/maps_session.dart';
 import '../design/app_tokens.dart';
 import '../l10n/app_strings.dart';
+import '../links/map_link.dart';
 import '../places/place.dart';
+import 'copy_text.dart';
 import 'place_text.dart';
+import 'share_link.dart';
 import 'status_message.dart';
 
 /// What is known about the selected place.
@@ -66,13 +68,27 @@ class PlaceCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(AppSpacing.l),
-            child: FilledButton.icon(
-              onPressed: () => session.openRoute(destination: place),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, AppSizes.touchTarget),
-              ),
-              icon: const Icon(Icons.directions, size: AppSizes.iconSmall),
-              label: Text(strings.placeRoute),
+            child: Wrap(
+              spacing: AppSpacing.s,
+              runSpacing: AppSpacing.s,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => session.openRoute(destination: place),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, AppSizes.touchTarget),
+                  ),
+                  icon: const Icon(Icons.directions, size: AppSizes.iconSmall),
+                  label: Text(strings.placeRoute),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => shareLink(context, PlaceLink(place)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, AppSizes.touchTarget),
+                  ),
+                  icon: const Icon(Icons.share, size: AppSizes.iconSmall),
+                  label: Text(strings.share),
+                ),
+              ],
             ),
           ),
           const Divider(),
@@ -118,20 +134,15 @@ class _Coordinates extends StatelessWidget {
 
   final Place place;
 
-  Future<void> _copy(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final strings = AppStrings.of(context);
-    await Clipboard.setData(ClipboardData(text: place.coordinates));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(strings.placeCopied)));
-  }
-
   @override
   Widget build(BuildContext context) => Tooltip(
     message: AppStrings.of(context).placeCopyCoordinates,
     child: ListTile(
-      onTap: () => _copy(context),
+      onTap: () => copyText(
+        context,
+        place.coordinates,
+        confirmation: AppStrings.of(context).placeCopied,
+      ),
       leading: const Icon(Icons.explore_outlined),
       title: Text(place.coordinates),
       trailing: const Icon(Icons.copy, size: AppSizes.iconSmall),

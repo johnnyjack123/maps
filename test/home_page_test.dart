@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +30,8 @@ const _longPlace = Place(
   ),
 );
 
+const _shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+
 /// Small phone, phone, tablet upright and computer.
 const _screens = [
   Size(320, 568),
@@ -45,6 +50,7 @@ void main() {
     Size size = const Size(1280, 800),
     double textScale = 1,
     FakeLocation? location,
+    Stream<String>? links,
   }) async {
     tester.view
       ..physicalSize = size
@@ -57,6 +63,7 @@ void main() {
       MapsApp(
         key: UniqueKey(),
         session: session,
+        links: links,
         map: const ColoredBox(color: Color(0xFFEEEEEE)),
       ),
     );
@@ -253,5 +260,119 @@ void main() {
     await tester.pumpAndSettle();
     await check();
     handle.dispose();
+  });
+
+  testWidgets('links from the system open, also broken ones say so', (
+    tester,
+  ) async {
+    final links = StreamController<String>();
+    addTearDown(links.close);
+    await open(tester, links: links.stream);
+    // What a browser reports for the website itself.
+    links.add('https://example.org/');
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+
+    links.add('jjmaps://place?at=51,13.7,Dom&kind=museum');
+    await tester.pumpAndSettle();
+    expect(find.text('Dom'), findsWidgets);
+    expect(find.text('Museum'), findsOneWidget);
+
+    links.add('jjmaps://place?at=nowhere');
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Dieser Link ist unvollständig'),
+      findsOneWidget,
+    );
+    expect(session.place!.name, 'Dom');
+  });
+
+  testWidgets('a pasted route link leaves no text in the open field', (
+    tester,
+  ) async {
+    await open(tester);
+    session.openRoute();
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField).first,
+      'jjmaps://route?stop=&stop=51.16,13.47,Dom',
+    );
+    await tester.pumpAndSettle();
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect([for (final field in fields) field.controller!.text], ['', 'Dom']);
+    expect(session.target, const StopTarget(0));
+  });
+
+  testWidgets(
+    'sharing copies the link on computers and opens the sheet on phones',
+    (tester) async {
+      final sent = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') {
+            sent.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        })
+        ..setMockMethodCallHandler(_shareChannel, (call) async {
+          sent.add((call.arguments as Map)['text'] as String);
+          return 'shared';
+        });
+      addTearDown(() {
+        messenger
+          ..setMockMethodCallHandler(SystemChannels.platform, null)
+          ..setMockMethodCallHandler(_shareChannel, null);
+      });
+      await open(
+        tester,
+        location: FakeLocation(position: _here, status: LocationStatus.on),
+      );
+      session.showPlace(
+        const Place(
+          position: _here,
+          name: 'Dom',
+          address: PlaceAddress(postcode: '01662', city: 'Meißen'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Teilen'));
+      await tester.pumpAndSettle();
+      session.openRoute(destination: session.place);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Route teilen'));
+      await tester.pumpAndSettle();
+
+      const place = 'jjmaps://place?at=51.00000,13.70000,Dom';
+      const route = 'jjmaps://route?by=car&stop=&stop=51.00000,13.70000,Dom';
+      if (defaultTargetPlatform == TargetPlatform.windows) {
+        expect(sent, [place, route]);
+        expect(find.text('Link kopiert'), findsOneWidget);
+      } else {
+        expect(sent, ['Dom, 01662 Meißen\n$place', 'Route nach Dom\n$route']);
+      }
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.windows,
+      TargetPlatform.android,
+    }),
+  );
+
+  testWidgets('a refused clipboard says so', (tester) async {
+    final messenger = tester.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => call.method == 'Clipboard.setData'
+            ? throw PlatformException(code: 'copy_fail')
+            : null,
+      );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await open(tester);
+    session.showPlace(_longPlace);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Koordinaten kopieren'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Kopieren hat nicht geklappt'), findsOneWidget);
   });
 }
