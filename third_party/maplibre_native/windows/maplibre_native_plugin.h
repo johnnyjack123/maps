@@ -66,6 +66,7 @@ class MaplibreNativePlugin : public flutter::Plugin, public DesktopPlugin {
   ~MaplibreNativePlugin() override;
 
   bool ServesEngine(int64_t engine_id) const override;
+  uint32_t gpu_vendor() const { return adapter_vendor_; }
   bool GetGpuId(GpuId* id, std::string* error) override;
   int64_t CreatePixelTexture() override;
   bool UpdatePixelTexture(int64_t id, size_t width, size_t height,
@@ -87,6 +88,7 @@ class MaplibreNativePlugin : public flutter::Plugin, public DesktopPlugin {
   Microsoft::WRL::ComPtr<IDXGIAdapter> adapter_;
   Microsoft::WRL::ComPtr<ID3D11Device1> d3d_;
   GpuId adapter_luid_;
+  uint32_t adapter_vendor_ = 0;
   std::map<int64_t, std::unique_ptr<PixelTexture>> pixel_textures_;
   std::map<int64_t, std::unique_ptr<SharedTexture>> shared_textures_;
 };

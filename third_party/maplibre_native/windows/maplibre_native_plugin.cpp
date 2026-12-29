@@ -82,6 +82,7 @@ MaplibreNativePlugin::MaplibreNativePlugin(
       static_assert(sizeof(desc.AdapterLuid) == 8);
       std::memcpy(adapter_luid_.bytes, &desc.AdapterLuid, 8);
       adapter_luid_.size = 8;
+      adapter_vendor_ = desc.VendorId;
     }
   }
   Register();
@@ -200,6 +201,13 @@ using maplibre_native::DesktopPlugin;
 using maplibre_native::MaplibreNativePlugin;
 using maplibre_native::SharedTexture;
 using maplibre_native::WriteError;
+
+uint32_t maplibre_native_gpu_vendor(int64_t engine_id) {
+  auto lock = DesktopPlugin::Lock();
+  auto* plugin =
+      static_cast<MaplibreNativePlugin*>(DesktopPlugin::ForEngine(engine_id));
+  return plugin == nullptr ? 0 : plugin->gpu_vendor();
+}
 
 int64_t maplibre_native_create_shared_texture(int64_t engine_id, char* error,
                                               size_t error_size) {

@@ -52,6 +52,11 @@ MAPLIBRE_NATIVE_EXPORT int32_t maplibre_native_gpu_id(int64_t engine_id,
                                                       char* error,
                                                       size_t error_size);
 
+// LOCAL PATCH: Windows: returns the DXGI vendor ID of the GPU that Flutter
+// renders on, or 0 when it is unknown.
+MAPLIBRE_NATIVE_EXPORT uint32_t
+maplibre_native_gpu_vendor(int64_t engine_id);
+
 // Registers a CPU pixel buffer texture and returns its Flutter texture id.
 MAPLIBRE_NATIVE_EXPORT int64_t
 maplibre_native_create_pixel_texture(int64_t engine_id);

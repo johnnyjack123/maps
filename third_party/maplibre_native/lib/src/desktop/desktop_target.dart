@@ -15,6 +15,9 @@ final (GpuDeviceHandle?, String?) _gpuDevice = _createGpuDevice();
 /// where Flutter's GPU has none, so the C library picks a device.
 GpuDeviceHandle? get desktopGpuDevice => _gpuDevice.$1;
 
+/// The DXGI vendor IDs of Qualcomm: `QCOM` in ASCII, and its PCI ID.
+const _qualcommVendors = {0x4D4F4351, 0x5143};
+
 (GpuDeviceHandle?, String?) _createGpuDevice() {
   final (id, unavailable) = DesktopPlugin.gpuId();
   if (id == null) return (null, unavailable);
@@ -23,13 +26,21 @@ GpuDeviceHandle? get desktopGpuDevice => _gpuDevice.$1;
       GpuDeviceOptions(backend: RenderBackend.vulkan, adapterUuid: id),
     );
   }
+  // LOCAL PATCH: Qualcomm's Vulkan driver for the Adreno X1 can't be used to
+  // share textures. Until version 31.0.187.1 it offered no export, which left
+  // only the CPU readback and about 25 frames per second. Since then it offers
+  // one, but every shared texture stays empty and the map blank. D3D12 works
+  // with both.
+  if (_qualcommVendors.contains(DesktopPlugin.gpuVendor())) {
+    return _tryGpuDevice(
+      GpuDeviceOptions(backend: RenderBackend.d3d12, adapterLuid: id),
+    );
+  }
   final vulkan = _tryGpuDevice(
     GpuDeviceOptions(backend: RenderBackend.vulkan, adapterLuid: id),
   );
   if (_sharesTextures(vulkan.$1)) return vulkan;
-  // LOCAL PATCH: Vulkan drivers such as the one of Qualcomm's Adreno X1 can't
-  // export textures, which left only the CPU readback: it blocked the UI
-  // thread for about 27 ms per frame at 2532x1366. D3D12 shares them there.
+  // LOCAL PATCH: D3D12 is still faster than the CPU readback.
   final d3d12 = _tryGpuDevice(
     GpuDeviceOptions(backend: RenderBackend.d3d12, adapterLuid: id),
   );

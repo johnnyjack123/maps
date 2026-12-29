@@ -77,6 +77,17 @@ class MaplibreNativeDesktopBindings {
   late final _maplibre_native_dispose_texture =
       _maplibre_native_dispose_texturePtr.asFunction<void Function(int, int)>();
 
+  int maplibre_native_gpu_vendor(int engine_id) {
+    return _maplibre_native_gpu_vendor(engine_id);
+  }
+
+  late final _maplibre_native_gpu_vendorPtr =
+      _lookup<ffi.NativeFunction<ffi.Uint32 Function(ffi.Int64)>>(
+        'maplibre_native_gpu_vendor',
+      );
+  late final _maplibre_native_gpu_vendor = _maplibre_native_gpu_vendorPtr
+      .asFunction<int Function(int)>();
+
   int maplibre_native_gpu_id(
     int engine_id,
     ffi.Pointer<ffi.Uint8> out_id,

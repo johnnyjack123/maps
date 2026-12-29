@@ -41,6 +41,10 @@ final class DesktopPlugin {
     return (Uint8List.fromList(id.asTypedList(size)), null);
   });
 
+  /// LOCAL PATCH: The DXGI vendor ID of the GPU that Flutter renders on, or 0
+  /// when it is unknown. Windows only.
+  static int gpuVendor() => _bindings.maplibre_native_gpu_vendor(engineId);
+
   /// Registers a pixel buffer texture and returns its Flutter texture id.
   static int createPixelTexture() {
     final id = _bindings.maplibre_native_create_pixel_texture(engineId);
