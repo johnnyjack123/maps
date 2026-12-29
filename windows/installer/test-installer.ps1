@@ -18,11 +18,24 @@ function Wait-Until([string] $What, [int] $Seconds, [scriptblock] $Condition) {
   }
 }
 
+Add-Type -AssemblyName System.Drawing
+Add-Type -Namespace Native -Name Window -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
+[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr target, uint flags);
+'@
+
+# Draws the window itself: the setup screens of a fresh Windows can cover it.
 function Save-Screenshot([string] $Name) {
-  Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-  $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-  $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
-  [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+  $window = (Get-App)[0].MainWindowHandle
+  $rect = New-Object Native.Window+Rect
+  [void] [Native.Window]::GetWindowRect($window, [ref] $rect)
+  $image = New-Object System.Drawing.Bitmap ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
+  $canvas = [System.Drawing.Graphics]::FromImage($image)
+  $target = $canvas.GetHdc()
+  # PW_RENDERFULLCONTENT includes what the graphics card draws.
+  [void] [Native.Window]::PrintWindow($window, $target, 2)
+  $canvas.ReleaseHdc($target)
   $image.Save((Join-Path (Resolve-Path $OutDir) "$Name.png"))
 }
 
