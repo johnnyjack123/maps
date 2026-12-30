@@ -2,6 +2,7 @@ import 'package:app_links/app_links.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
+import 'app/licenses.dart';
 import 'app/maps_session.dart';
 import 'design/app_theme.dart';
 import 'l10n/app_strings.dart';
@@ -12,6 +13,7 @@ import 'services/json_client.dart';
 import 'ui/home_page.dart';
 
 void main() {
+  registerLicenses();
   final client = JsonClient(http.Client());
   runApp(
     MapsApp(

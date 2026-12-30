@@ -29,3 +29,7 @@ Fenster weiß bleibt. Ist es weiß oder meldet die Konsole
 `falling back to CPU readback`, wird die Anpassung noch gebraucht: neue Version
 hierher kopieren und die markierten Stellen übertragen.
 Sonst kann dieser Ordner weg.
+
+Nach jedem Aktualisieren in der App unten rechts „Lizenzen“ öffnen: Version 0.5.0 wird mit
+Windows-Zeilenenden ausgeliefert, und das Paket kann seine eigenen Lizenzdateien so nicht lesen. Hier im
+Repository sind sie umgewandelt.

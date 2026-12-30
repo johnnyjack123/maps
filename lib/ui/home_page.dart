@@ -82,7 +82,11 @@ class _HomePageState extends State<HomePage> {
   void _onLink(String text) {
     // Browsers report the address of the website here.
     if (!MapLink.isIn(text)) return;
-    if (MapLink.find(text) case final link?) return _session.openLink(link);
+    if (MapLink.find(text) case final link?) {
+      // The map may lie under the licence page.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return _session.openLink(link);
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -96,10 +100,15 @@ class _HomePageState extends State<HomePage> {
   /// Escape works wherever the focus is, also on the map.
   bool _onKey(KeyEvent event) {
     if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        !_session.canGoBack) {
+        event.logicalKey != LogicalKeyboardKey.escape) {
       return false;
     }
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+      return true;
+    }
+    if (!_session.canGoBack) return false;
     _session.back();
     return true;
   }

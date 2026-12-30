@@ -355,6 +355,24 @@ abstract class AppStrings {
   /// **'Kartenfehler melden'**
   String get reportMapError;
 
+  /// No description provided for @mapCredits.
+  ///
+  /// In de, this message translates to:
+  /// **'Quellen der Karte'**
+  String get mapCredits;
+
+  /// No description provided for @licenses.
+  ///
+  /// In de, this message translates to:
+  /// **'Lizenzen'**
+  String get licenses;
+
+  /// No description provided for @licensesData.
+  ///
+  /// In de, this message translates to:
+  /// **'© 2026 johnnyjack123, MIT-Lizenz\n\nKartendaten, Suche und Routen: © OpenStreetMap-Mitwirkende, Open Database License (openstreetmap.org/copyright)\n\nKartenkacheln: OpenFreeMap, Schema © OpenMapTiles\n\nLandschaftsfarben: VersaTiles Landcover Vectors, Open Database License 1.0, © OpenStreetMap contributors, © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)\n\nSuche: Photon, Server von komoot\nRouten: Valhalla, Server von FOSSGIS\nSymbole: Maki von Mapbox (CC0)'**
+  String get licensesData;
+
   /// No description provided for @modeCar.
   ///
   /// In de, this message translates to:

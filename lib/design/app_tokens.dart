@@ -36,6 +36,7 @@ abstract final class AppText {
 }
 
 abstract final class AppSpacing {
+  static const double xxs = 2;
   static const double xs = 4;
   static const double s = 8;
   static const double m = 12;
@@ -56,6 +57,10 @@ abstract final class AppSizes {
   static const double panelWidth = 400;
   static const double icon = 24;
   static const double iconSmall = 20;
+
+  /// The button at the end of the map credits, and its icon.
+  static const double credit = 32;
+  static const double creditIcon = 18;
 
   /// Height of the route sheet on phones before it is pulled up.
   static const double sheetPeek = 236;

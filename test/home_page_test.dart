@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:maplibre/maplibre.dart';
+import 'package:maps/app/licenses.dart';
 import 'package:maps/app/maps_session.dart';
 import 'package:maps/location/location_controller.dart';
 import 'package:maps/main.dart';
@@ -285,6 +286,32 @@ void main() {
       findsOneWidget,
     );
     expect(session.place!.name, 'Dom');
+  });
+
+  testWidgets('the licence page closes by Escape and for a link', (
+    tester,
+  ) async {
+    final links = StreamController<String>();
+    addTearDown(links.close);
+    await open(tester, links: links.stream);
+    links.add('jjmaps://place?at=51,13.7,Dom&kind=museum');
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('Museum'));
+
+    showLicenses(context);
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsNothing);
+    expect(session.place!.name, 'Dom');
+
+    showLicenses(context);
+    await tester.pumpAndSettle();
+    links.add('jjmaps://place?at=51,13.7,Zwinger&kind=museum');
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsNothing);
+    expect(session.place!.name, 'Zwinger');
   });
 
   testWidgets('a pasted route link leaves no text in the open field', (

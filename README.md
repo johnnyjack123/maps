@@ -22,8 +22,9 @@ Setup-Dateien für Windows (ARM und Intel/AMD) und eine APK für Android.
 | Suche | [Photon](https://github.com/komoot/photon), Server von Komoot | nur sehr wenige Anfragen, sonst eigener Server |
 | Routen | [Valhalla](https://valhalla.github.io/valhalla/), Server von [FOSSGIS](https://www.fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/) | im Schnitt höchstens 10 Anfragen pro Minute, über alle Nutzer zusammen |
 
-Für dich und ein paar Leute reicht das. Vor einer Veröffentlichung braucht die App eigene oder bezahlte
-Server. Andere Adressen gehen ohne Codeänderung:
+Jedes Gerät fragt die Dienste direkt ab. FOSSGIS zählt trotzdem alle Nutzer der App zusammen, deshalb
+braucht die App eigene oder bezahlte Server, sobald sie viele Leute nutzen. Andere Adressen gehen ohne
+Codeänderung:
 
     flutter run -d chrome --dart-define=SEARCH_URL=https://… --dart-define=ROUTING_URL=https://…
 
@@ -67,10 +68,15 @@ Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. 
 
 ## Quellen und Lizenzen
 
+Der Code steht unter der [MIT-Lizenz](LICENSE). Ausgenommen ist das Kartenpaket in
+`third_party/maplibre_native`, es behält [seine eigene](third_party/maplibre_native/LICENSE).
+
+In der App führt der Link „Lizenzen“ unten rechts auf der Karte zu allen Angaben.
+
 - Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Schema © OpenMapTiles, Kacheln von OpenFreeMap
 - Landschaftsfarben bis Zoom 12: Kacheln von VersaTiles (ODbL, CC BY 4.0), © OpenStreetMap-Mitwirkende,
   © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
-  VersaTiles bittet um eine kurze Nachricht, bevor eine App mit ihrem Server veröffentlicht wird
+  VersaTiles möchte per E-Mail Bescheid bekommen, wenn eine App die Server nutzt
   ([Bedingungen](https://versatiles.org/terms/)).
 - Schrift: Roboto (Apache 2.0), als Kartenschrift aufbereitet von VersaTiles
 - Suche und Routen: © OpenStreetMap-Mitwirkende (ODbL)

@@ -159,6 +159,16 @@ class AppStringsDe extends AppStrings {
   String get reportMapError => 'Kartenfehler melden';
 
   @override
+  String get mapCredits => 'Quellen der Karte';
+
+  @override
+  String get licenses => 'Lizenzen';
+
+  @override
+  String get licensesData =>
+      '© 2026 johnnyjack123, MIT-Lizenz\n\nKartendaten, Suche und Routen: © OpenStreetMap-Mitwirkende, Open Database License (openstreetmap.org/copyright)\n\nKartenkacheln: OpenFreeMap, Schema © OpenMapTiles\n\nLandschaftsfarben: VersaTiles Landcover Vectors, Open Database License 1.0, © OpenStreetMap contributors, © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)\n\nSuche: Photon, Server von komoot\nRouten: Valhalla, Server von FOSSGIS\nSymbole: Maki von Mapbox (CC0)';
+
+  @override
   String get modeCar => 'Auto';
 
   @override

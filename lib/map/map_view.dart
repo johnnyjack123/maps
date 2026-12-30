@@ -11,6 +11,7 @@ import '../design/app_tokens.dart';
 import '../location/location_controller.dart';
 import '../routing/route_draft.dart';
 import 'map_commands.dart';
+import 'map_credits.dart';
 import 'map_features.dart';
 import 'map_palette.dart';
 import 'map_style.dart';
@@ -231,14 +232,11 @@ class _MapViewState extends State<MapView> {
           // into the info button once the user moves the map.
           ValueListenableBuilder(
             valueListenable: widget.creditInset,
-            builder: (context, inset, _) => SourceAttribution(
-              keepExpanded: !isPhone,
-              showMapLibre: false,
+            builder: (context, inset, _) => MapCredits(
+              sources: StyleController.maybeOf(context)?.attributions ?? [],
+              foldOnChangeOf: isPhone ? CameraPosition.maybeOf(context) : null,
               padding: const EdgeInsets.all(AppSpacing.xs)
                   .copyWith(bottom: inset + AppSpacing.xs),
-              backgroundColor: AppColors.creditSurface,
-              iconColor: AppColors.textMuted,
-              textStyle: AppText.credit,
             ),
           ),
         ],

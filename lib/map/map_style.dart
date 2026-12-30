@@ -46,7 +46,7 @@ Json buildMapStyle(
       'minzoom': 0,
       'maxzoom': 9,
       // The short form that VersaTiles puts into the tileset itself; the
-      // README has the full notice.
+      // licence page of the app has the full notice.
       'attribution':
           '<a href="https://esa-worldcover.org/en/data-access">'
           '© ESA WorldCover 2021</a>',

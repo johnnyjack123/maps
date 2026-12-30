@@ -13,6 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   geolocator: ^14.2.0
+  html: ^0.15.6
   http: ^1.6.0
   intl: any
   maplibre: ^0.5.0
@@ -36,6 +37,7 @@ flutter:
   generate: true
 
   assets:
+    - assets/fonts/LICENSE.txt
     - assets/map/sprite/
     - assets/map/fonts/roboto_regular/
     - assets/map/fonts/roboto_medium/

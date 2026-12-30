@@ -22,7 +22,8 @@ Es gibt eine einzige Seite: die Karte, bildschirmfüllend. Darüber liegen drei 
 | **Inhalt**: genau ein Inhalt zur Zeit | in derselben Spalte unter dem Kopf | ziehbares Blatt von unten |
 | **Kartenknöpfe** | unten rechts | unten rechts, über dem Blatt |
 
-Der Quellenhinweis steht immer sichtbar unten rechts.
+Der Quellenhinweis steht unten rechts. Am Handy klappt er in seinen Infoknopf ein, sobald sich die
+Karte bewegt.
 
 ## Zustände der Seite
 
@@ -59,6 +60,7 @@ Jede Sache hat genau einen Platz.
 | Route teilen | Knopf in der Zeile „Wegbeschreibung“ |
 | Geteilten Link öffnen | anklicken oder ins Suchfeld einfügen, siehe [`links.md`](links.md) |
 | Hinweis „ohne aktuellen Verkehr“, Herkunft der Route, Kartenfehler melden | Fußzeile der Routenliste |
+| Vollständige Quellenangaben, Lizenzen der Software | eigene Seite, Link „Lizenzen“ im Quellenhinweis |
 
 ## Gesten auf der Karte
 
@@ -119,4 +121,4 @@ Auto, Fahrrad, Zu Fuß heißen überall so.
 | Vorher | Jetzt |
 |---|---|
 | Vollbildkarte | unverändert, Grundlage der Seite |
-| Quellenhinweis unten rechts | bleibt, rückt am Handy über das Blatt |
+| Quellenhinweis unten rechts | bleibt, rückt am Handy über das Blatt, führt zu den Lizenzen |
