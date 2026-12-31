@@ -10,6 +10,12 @@ eigener Server ist nicht nötig.
 Die neueste Version liegt unter [Releases](https://github.com/johnnyjack123/maps/releases/latest):
 Setup-Dateien für Windows (ARM und Intel/AMD) und eine APK für Android.
 
+## Kontakt
+
+Fragen, Fehler und Hinweise, auch von Betreibern der genutzten Dienste:
+[maps-kontakt.limelight137@aleeas.com](mailto:maps-kontakt.limelight137@aleeas.com) oder als
+[Issue](https://github.com/johnnyjack123/maps/issues).
+
 ## Aus dem Quellcode starten
 
     flutter run -d chrome
