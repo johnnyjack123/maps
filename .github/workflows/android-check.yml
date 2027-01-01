@@ -1,4 +1,4 @@
-# Opens shared links in an Android emulator and keeps screenshots of them.
+# Opens shared links and navigates in an Android emulator, with screenshots.
 # Started by hand: the emulator is slow and needs a build of its own (x64).
 name: Android check
 
@@ -34,7 +34,9 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash tool/android_link_check.sh
+          script: |
+            bash tool/android_link_check.sh
+            bash tool/android_navigation_check.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: screenshots-android, path: screenshots/, retention-days: 14 }
