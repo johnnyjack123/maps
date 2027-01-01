@@ -172,7 +172,9 @@ class _MapViewState extends State<MapView> {
     }
     _isApproaching = false;
     if (!mounted || navigation != _navigation || position == null) return;
-    if (navigation.isFollowing) setState(() => _isRiding = true);
+    if (navigation.isFollowing && _touch == null) {
+      setState(() => _isRiding = true);
+    }
   }
 
   /// Where the finger came down that holds the map during navigation.
@@ -200,6 +202,8 @@ class _MapViewState extends State<MapView> {
   void _onPointerEnd(PointerEvent _) {
     if (_touch == null) return;
     _touch = null;
+    // The approach starts the ride itself when it is done.
+    if (_isApproaching) return;
     if (_navigation?.isFollowing ?? false) setState(() => _isRiding = true);
   }
 
