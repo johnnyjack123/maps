@@ -9,6 +9,7 @@ import 'package:maps/app/licenses.dart';
 import 'package:maps/app/maps_session.dart';
 import 'package:maps/location/location_controller.dart';
 import 'package:maps/main.dart';
+import 'package:maps/navigation/navigation.dart';
 import 'package:maps/places/place.dart';
 import 'package:maps/places/place_search.dart';
 import 'package:maps/ui/status_message.dart';
@@ -51,6 +52,7 @@ void main() {
     Size size = const Size(1280, 800),
     double textScale = 1,
     FakeLocation? location,
+    FakeDevice? device,
     Stream<String>? links,
   }) async {
     tester.view
@@ -59,7 +61,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    session = services.session(location: location);
+    session = services.session(location: location, device: device);
     await tester.pumpWidget(
       MapsApp(
         key: UniqueKey(),
@@ -197,6 +199,137 @@ void main() {
     expect(session.route!.stops.first!.position, _here);
     expect(session.isPicking, isFalse);
     expect(find.text('Schnellste Route'), findsOneWidget);
+  });
+
+  /// Starts to navigate along the recorded route.
+  Future<FakeLocation> navigate(
+    WidgetTester tester, {
+    required Size size,
+    double textScale = 1,
+    FakeDevice? device,
+  }) async {
+    final location = FakeLocation(position: _here, status: LocationStatus.on);
+    await open(
+      tester,
+      size: size,
+      textScale: textScale,
+      location: location,
+      device: device,
+    );
+    session.openRoute(destination: _longPlace);
+    await tester.pumpAndSettle();
+    await session.startNavigation();
+    await tester.pumpAndSettle();
+    return location;
+  }
+
+  // The same phones held sideways, too.
+  for (final size in [
+    ..._screens,
+    const Size(640, 360),
+    const Size(844, 390),
+  ]) {
+    for (final scale in [1.0, 1.5]) {
+      testWidgets('navigation fits ${size.width}×${size.height} '
+          'at text size $scale', (tester) async {
+        final location = await navigate(tester, size: size, textScale: scale);
+        expect(find.textContaining('Warte auf ein genaues'), findsOneWidget);
+        final navigation = session.navigation!;
+        final route = navigation.route;
+
+        for (final step in route.steps) {
+          location.moveTo(DeviceLocation(position: step.position, speed: 10));
+          await tester.pumpAndSettle();
+          if (navigation.status != NavigationStatus.onRoute) break;
+          expect(find.textContaining('Ankunft'), findsOneWidget);
+        }
+        expect(find.text('Du hast dein Ziel erreicht.'), findsOneWidget);
+        await tester.tap(find.text('Fertig'));
+        await tester.pumpAndSettle();
+        expect(find.text('Schnellste Route'), findsOneWidget);
+
+        services.answer = (_) => http.Response('', 503);
+        location.moveTo(
+          const DeviceLocation(position: Geographic(lon: 14, lat: 52)),
+        );
+        await session.startNavigation();
+        session.navigation!.isFollowing = false;
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Keine neue Route'), findsOneWidget);
+        expect(find.text('Zentrieren'), findsOneWidget);
+        services.answer = null;
+        session.endNavigation();
+        await tester.pumpAndSettle();
+      });
+    }
+  }
+
+  testWidgets('navigation has a voice and a way back to the position', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final location = await navigate(tester, size: const Size(390, 844));
+    location.moveTo(
+      DeviceLocation(
+        position: session.route!.option!.steps[2].position,
+        speed: 10,
+      ),
+    );
+    final navigation = session.navigation!..isFollowing = false;
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+    await tester.tap(find.text('Zentrieren'));
+    await tester.pumpAndSettle();
+    expect(navigation.isFollowing, isTrue);
+    expect(find.text('Zentrieren'), findsNothing);
+
+    await tester.tap(find.byTooltip('Ansagen ausschalten'));
+    await tester.pumpAndSettle();
+    expect(navigation.isMuted, isTrue);
+    expect(find.byTooltip('Ansagen einschalten'), findsOneWidget);
+
+    await tester.tap(find.text('Beenden'));
+    await tester.pumpAndSettle();
+    expect(session.navigation, isNull);
+
+    // Only the button of the chosen route shows, without a scroll.
+    await tester.tap(find.text('Starten').hitTestable());
+    await tester.pumpAndSettle();
+    expect(session.navigation, isNotNull);
+    session.endNavigation();
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
+
+  testWidgets('a phone without a German voice says how to get one', (
+    tester,
+  ) async {
+    await navigate(
+      tester,
+      size: const Size(390, 844),
+      device: FakeDevice(canSpeak: false),
+    );
+    await tester.tap(find.byTooltip('Ansagen einschalten'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('deutsche Stimme'), findsOneWidget);
+    session.endNavigation();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a computer offers no navigation', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    await open(
+      tester,
+      location: FakeLocation(position: _here, status: LocationStatus.on),
+    );
+    session.openRoute(destination: _longPlace);
+    await tester.pumpAndSettle();
+    expect(find.text('Schnellste Route'), findsOneWidget);
+    expect(find.text('Starten'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('a pulled up sheet stays up when another route is chosen', (

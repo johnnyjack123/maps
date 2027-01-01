@@ -1,6 +1,6 @@
 # UI-Plan
 
-Stand: erste Version mit Suche, Ortskarte und Routenplanung.
+Stand: Suche, Ortskarte, Routenplanung und Navigation.
 Jede spätere UI-Änderung wird zuerst hier eingeordnet.
 
 ## Ziele
@@ -10,7 +10,8 @@ Reihenfolge nach Häufigkeit:
 1. Einen Ort oder eine Adresse finden.
 2. Wissen, was an einer Stelle auf der Karte ist.
 3. Eine Route mit Auto, Rad oder zu Fuß planen und vergleichen.
-4. Sehen, wo ich gerade bin.
+4. Unterwegs geführt werden, ohne das Handy zu bedienen.
+5. Sehen, wo ich gerade bin.
 
 ## Grundgerüst
 
@@ -34,9 +35,26 @@ Karte bewegt.
 | Ort | Suchfeld mit Ortsname | Ortskarte | Route, Schließen |
 | Route | Start, Ziel, Verkehrsmittel | Routen und Wegbeschreibung | Verkehrsmittel, Alternative, Schließen |
 | Route, Feld aktiv | dieselben Felder | Vorschläge | Vorschlag wählen, Karte antippen |
+| Navigation (nur Handy) | nächste Anweisung | Restzeit, Strecke, Ankunft | Beenden |
 
 „Zurück“ (Android), Esc und das Schließen-Kreuz führen immer eine Stufe zurück:
-Vorschläge → vorheriger Inhalt, Route → Ort (falls von dort geöffnet) → Start.
+Vorschläge → vorheriger Inhalt, Navigation → Route → Ort (falls von dort geöffnet) → Start.
+
+## Navigation
+
+Eigene Ansicht über der Karte. Sie zeigt nur, was man unterwegs braucht: keine Suche, keine Alternativen,
+keine Gesten zum Auswählen. Quer gehalten stehen Anweisung und Restzeit links neben der Karte.
+
+- Die Karte fährt geneigt und in Fahrtrichtung mit. Verschieben hält sie an, „Zentrieren“ lässt sie
+  wieder mitfahren.
+- Jede Abbiegung wird zweimal angesagt: etwa 30 Sekunden vorher mit Entfernung und kurz davor.
+- Wer die Route verlässt, bekommt automatisch eine neue. Zwischen zwei Anfragen liegen mindestens
+  15 Sekunden, nach Fehlern mehr, weil sich alle Nutzer den Server teilen.
+- Der Bildschirm bleibt an. Unter Android läuft die Navigation auch weiter, wenn er aus ist oder eine
+  andere App vorn liegt; eine Benachrichtigung zeigt das an.
+- Am Ziel hören genaue Ortung und Dauerbetrieb des Bildschirms von selbst auf.
+- Computer bieten keine Navigation an: Sie kennen ihren Standort nur grob.
+- Stimme und Dauerbetrieb des Bildschirms gibt es bisher nur unter Android (`Guidance.kt`).
 
 ## Wo was hingehört
 
@@ -56,6 +74,10 @@ Jede Sache hat genau einen Platz.
 | Auto, Rad, zu Fuß | Leiste unter den Routenfeldern |
 | Alternativen | Liste im Inhalt; Antippen der grauen Linie wählt dieselbe Alternative |
 | Wegbeschreibung | unter der gewählten Route |
+| Navigation starten | Knopf „Starten“ an der gewählten Route, nur am Handy |
+| Navigation beenden | unten neben der Restzeit |
+| Ansagen aus- und einschalten | Kartenknopf während der Navigation |
+| Karte wieder mitfahren lassen | Kartenknopf „Zentrieren“, nur nach dem Verschieben |
 | Ort teilen | Ortskarte, neben „Route“ |
 | Route teilen | Knopf in der Zeile „Wegbeschreibung“ |
 | Geteilten Link öffnen | anklicken oder ins Suchfeld einfügen, siehe [`links.md`](links.md) |
@@ -77,6 +99,8 @@ Jede Sache hat genau einen Platz.
 - **Ortskarte:** Name bekannt und Adresse lädt, Adresse da, keine Adresse gefunden
 - **Route:** Feld fehlt, lädt, Ergebnis, zu weit für das Verkehrsmittel, kein Weg, kein Netz, Dienst überlastet
 - **Standort:** aus, sucht, an, nicht erlaubt, am Gerät ausgeschaltet
+- **Navigation:** wartet auf GPS, unterwegs, neue Route lädt, neue Route nicht geladen, angekommen,
+  keine deutsche Stimme auf dem Gerät
 - **Geteilter Link:** Ort, vollständige Route, Route ohne bekannten Start (fragt danach), nicht lesbar
 
 Jeder Fehler nennt den nächsten Schritt: „Erneut versuchen“ oder was zu ändern ist.
@@ -89,6 +113,7 @@ Jeder Fehler nennt den nächsten Schritt: „Erneut versuchen“ oder was zu än
 | Mein Standort | die Position des Geräts |
 | Route | Weg von Start nach Ziel |
 | Alternative | weitere Route für dieselben Felder |
+| Navigation | Führung entlang der gewählten Route, mit Ansagen |
 
 Auto, Fahrrad, Zu Fuß heißen überall so.
 
@@ -100,7 +125,7 @@ Auto, Fahrrad, Zu Fuß heißen überall so.
 | Öffnungszeiten, Telefon, Website | weitere Zeilen der Ortskarte | nein |
 | Zwischenziele | weitere Zeilen zwischen Start und Ziel | nein, Felder sind eine Liste |
 | Bus und Bahn | viertes Verkehrsmittel | nein |
-| Navigation mit Ansagen | Knopf „Start“ an der gewählten Route, eigene Vollbildansicht | nein |
+| Übersicht der Reststrecke, Tempolimit | Kartenknopf und Anzeige während der Navigation | nein |
 | Dunkle Karte, Satellit | Kartenknopf „Ebenen“ | nein |
 | Offline-Gebiete, Einstellungen | Menüknopf links im Suchfeld (statt der Lupe) | nein |
 

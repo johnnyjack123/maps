@@ -2,8 +2,8 @@
 
 Kartendienst auf Basis offener Daten, gebaut mit Flutter und MapLibre.
 Kann bisher: Karte in einem hellen, an Google Maps angelehnten Stil, Suche nach Orten und Adressen,
-Ortskarte, Routen mit Auto, Fahrrad und zu Fuß, eigener Standort, [teilbare Links](docs/links.md). Ein
-eigener Server ist nicht nötig.
+Ortskarte, Routen mit Auto, Fahrrad und zu Fuß, Navigation mit Ansagen am Handy, eigener Standort,
+[teilbare Links](docs/links.md). Ein eigener Server ist nicht nötig.
 
 ## Installieren
 
@@ -48,6 +48,7 @@ Was wo auf der Seite steht und warum: [`docs/ui-plan.md`](docs/ui-plan.md).
 | `lib/l10n/app_de.arb` | alle Texte; `flutter gen-l10n` erzeugt den Code dazu |
 | `lib/places/`, `lib/routing/` | Anbindung von Photon und Valhalla |
 | `lib/location/` | Standort des Geräts |
+| `lib/navigation/` | Verfolgen der Route, Ansagen, neue Route nach dem Abkommen |
 | `lib/links/map_link.dart` | teilbare Links, Aufbau in [`docs/links.md`](docs/links.md) |
 | `lib/map/map_view.dart` | Karte mit Route, Nadel und Standort |
 | `lib/map/map_palette.dart` | alle Kartenfarben |
@@ -70,7 +71,8 @@ Android nimmt ein Update nur an, wenn es mit demselben Schlüssel signiert ist. 
 
     powershell -ExecutionPolicy Bypass -File tool\android-signing-key.ps1
 
-„Android check“ im Reiter Actions startet die App bei Bedarf in einem Emulator und öffnet dort Links.
+„Android check“ im Reiter Actions startet die App bei Bedarf in einem Emulator, öffnet dort Links und
+fährt eine Navigation ab.
 
 ## Quellen und Lizenzen
 

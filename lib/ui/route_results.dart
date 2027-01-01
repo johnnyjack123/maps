@@ -7,6 +7,7 @@ import '../l10n/app_strings.dart';
 import '../links/map_link.dart';
 import '../routing/route_draft.dart';
 import '../routing/route_plan.dart';
+import 'maneuver_icon.dart';
 import 'place_text.dart';
 import 'share_link.dart';
 import 'status_message.dart';
@@ -35,6 +36,13 @@ class RouteResults extends StatelessWidget {
     padding: EdgeInsets.zero,
     children: [?header, ..._content(context)],
   );
+
+  /// Computers don't know where they are and stay where they are.
+  static bool _canNavigate(BuildContext context) =>
+      switch (Theme.of(context).platform) {
+        TargetPlatform.android || TargetPlatform.iOS => true,
+        _ => false,
+      };
 
   List<Widget> _content(BuildContext context) {
     final strings = AppStrings.of(context);
@@ -70,6 +78,17 @@ class RouteResults extends StatelessWidget {
               ),
               hasAlternatives: route.options.length > 1,
               onTap: () => session.selectOption(index),
+              // The others keep its place free: text that wraps differently
+              // once a route is chosen would move the whole list.
+              action: !_canNavigate(context)
+                  ? null
+                  : Visibility(
+                      visible: index == route.selected,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _StartButton(session: session),
+                    ),
             ),
           const Divider(),
           Padding(
@@ -114,6 +133,7 @@ class _OptionTile extends StatelessWidget {
     required this.isFastest,
     required this.hasAlternatives,
     required this.onTap,
+    this.action,
   });
 
   final RouteOption option;
@@ -121,6 +141,7 @@ class _OptionTile extends StatelessWidget {
   final bool isFastest;
   final bool hasAlternatives;
   final VoidCallback onTap;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -147,18 +168,26 @@ class _OptionTile extends StatelessWidget {
               vertical: AppSpacing.m,
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        formatDuration(strings, option.duration),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: isSelected
-                              ? colors.onPrimaryContainer
-                              : colors.onSurface,
+                      Text.rich(
+                        TextSpan(
+                          text: formatDuration(strings, option.duration),
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: isSelected
+                                ? colors.onPrimaryContainer
+                                : colors.onSurface,
+                          ),
+                          children: [
+                            TextSpan(
+                              text:
+                                  '  ${formatDistance(strings, option.meters)}',
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ],
                         ),
                       ),
                       if (via != null)
@@ -173,14 +202,11 @@ class _OptionTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSpacing.m),
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    formatDistance(strings, option.meters),
-                    style: theme.textTheme.bodyLarge,
+                if (action case final action?)
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppSpacing.m),
+                    child: action,
                   ),
-                ),
               ],
             ),
           ),
@@ -188,6 +214,31 @@ class _OptionTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _StartButton extends StatelessWidget {
+  const _StartButton({required this.session});
+
+  final MapsSession session;
+
+  Future<void> _start(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final strings = AppStrings.of(context);
+    if (await session.startNavigation()) return;
+    showLocationProblem(messenger, strings, session.location.status);
+  }
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: session.isStartingNavigation ? null : () => _start(context),
+    icon: session.isStartingNavigation
+        ? const SizedBox.square(
+            dimension: AppSizes.iconSmall,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          )
+        : const Icon(Icons.navigation, size: AppSizes.iconSmall),
+    label: Text(AppStrings.of(context).navigationStart),
+  );
 }
 
 class _StepTile extends StatelessWidget {
@@ -201,7 +252,7 @@ class _StepTile extends StatelessWidget {
     final theme = Theme.of(context);
     return ListTile(
       onTap: onTap,
-      leading: Icon(_icon(step.maneuver)),
+      leading: Icon(step.maneuver.icon),
       title: Text(step.instruction, style: theme.textTheme.bodyMedium),
       trailing: step.meters < 5
           ? null
@@ -213,29 +264,6 @@ class _StepTile extends StatelessWidget {
             ),
     );
   }
-
-  static IconData _icon(Maneuver maneuver) => switch (maneuver) {
-    Maneuver.start => Icons.trip_origin,
-    Maneuver.destination => Icons.place,
-    Maneuver.straight => Icons.straight,
-    Maneuver.slightRight => Icons.turn_slight_right,
-    Maneuver.right => Icons.turn_right,
-    Maneuver.sharpRight => Icons.turn_sharp_right,
-    Maneuver.uTurnRight => Icons.u_turn_right,
-    Maneuver.uTurnLeft => Icons.u_turn_left,
-    Maneuver.sharpLeft => Icons.turn_sharp_left,
-    Maneuver.left => Icons.turn_left,
-    Maneuver.slightLeft => Icons.turn_slight_left,
-    Maneuver.rampRight => Icons.ramp_right,
-    Maneuver.rampLeft => Icons.ramp_left,
-    Maneuver.forkRight => Icons.fork_right,
-    Maneuver.forkLeft => Icons.fork_left,
-    Maneuver.merge => Icons.merge,
-    Maneuver.roundabout => Icons.roundabout_right,
-    Maneuver.ferry => Icons.directions_boat,
-    Maneuver.stairs => Icons.stairs,
-    Maneuver.elevator => Icons.elevator,
-  };
 }
 
 /// Names the routing server and links to the page for map errors; the terms

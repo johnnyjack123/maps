@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:maplibre/maplibre.dart';
 
+import '../l10n/app_strings.dart';
 import '../links/map_link.dart';
 import '../location/location_controller.dart';
+import '../navigation/guidance_device.dart';
+import '../navigation/navigation.dart';
 import '../places/photon_client.dart';
 import '../places/place.dart';
 import '../places/place_search.dart';
@@ -71,6 +75,7 @@ class MapsSession extends ChangeNotifier {
     required this._places,
     required this._routes,
     required this.location,
+    required this._device,
     this.language = 'de',
     this.stepLanguage = 'de-DE',
   }) : search = PlaceSearch(_places, language: language);
@@ -78,6 +83,7 @@ class MapsSession extends ChangeNotifier {
   final PhotonClient _places;
   final ValhallaClient _routes;
   final LocationController location;
+  final GuidanceDevice _device;
   final PlaceSearch search;
   final String language;
   final String stepLanguage;
@@ -110,9 +116,11 @@ class MapsSession extends ChangeNotifier {
 
   bool get canGoBack => _target != null || _route != null || _place != null;
 
-  /// Undoes one level: suggestions, then the route, then the place.
+  /// Undoes one level: navigation, suggestions, then the route, then the place.
   void back() {
-    if (_target != null) {
+    if (_navigation != null) {
+      endNavigation();
+    } else if (_target != null) {
       closeSearch();
     } else if (_route != null) {
       closeRoute();
@@ -192,6 +200,7 @@ class MapsSession extends ChangeNotifier {
 
   /// Handles a tap on [place], or on [position] where the map shows nothing.
   void tapMap(Geographic position, Place? place) {
+    if (_navigation != null) return;
     if (_target case StopTarget()) {
       choose(place ?? Place(position: position));
     } else if (_route != null) {
@@ -271,6 +280,7 @@ class MapsSession extends ChangeNotifier {
 
   /// Shows what [link] leads to instead of the current place and route.
   void openLink(MapLink link) {
+    _stopNavigation();
     _routeRequest++;
     _route = null;
     switch (link) {
@@ -330,7 +340,11 @@ class MapsSession extends ChangeNotifier {
 
   void selectOption(int index) {
     final route = _route!;
-    if (route.selected == index || index >= route.options.length) return;
+    if (_navigation != null ||
+        route.selected == index ||
+        index >= route.options.length) {
+      return;
+    }
     _route = route.ready(route.options, selected: index);
     notifyListeners();
   }
@@ -390,8 +404,87 @@ class MapsSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Navigation
+
+  /// The running navigation along [route]. It reports its own changes.
+  Navigation? get navigation => _navigation;
+  Navigation? _navigation;
+
+  bool get isStartingNavigation => _isStartingNavigation;
+  bool _isStartingNavigation = false;
+
+  late final _strings = lookupAppStrings(Locale(language));
+
+  /// Starts to guide the user along the selected route. Returns false if the
+  /// position of the device is missing; the status of [location] says why.
+  Future<bool> startNavigation() async {
+    final route = _route!;
+    if (_isStartingNavigation) return true;
+    _isStartingNavigation = true;
+    notifyListeners();
+    final position = await location.locate();
+    _isStartingNavigation = false;
+    if (position == null || !identical(route, _route) || _target != null) {
+      notifyListeners();
+      return position != null;
+    }
+    unawaited(
+      location.startTracking((
+        title: _strings.navigationNotice,
+        text: _strings.navigationNoticeText,
+      )),
+    );
+    _navigation = Navigation(
+      route: route.option!,
+      mode: route.mode,
+      locations: location.positions,
+      reroute: _reroute,
+      device: _device,
+      strings: _strings,
+      language: stepLanguage,
+      onArrived: () => unawaited(location.stopTracking()),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Goes back to the route.
+  void endNavigation() {
+    if (_navigation == null) return;
+    _stopNavigation();
+    focus.value = FocusRoute(_route!.option!.bounds);
+    notifyListeners();
+  }
+
+  void _stopNavigation() {
+    if (_navigation == null) return;
+    _navigation!.dispose();
+    _navigation = null;
+    unawaited(location.stopTracking());
+  }
+
+  Future<RouteOption> _reroute(Geographic from, {double? heading}) async {
+    final navigation = _navigation;
+    final draft = _route!.edit(
+      stops: [Place.myLocation(from), ..._route!.stops.skip(1)],
+    );
+    final options = await _routes.route(
+      [for (final stop in draft.stops) stop!.position],
+      mode: draft.mode,
+      language: stepLanguage,
+      heading: heading,
+      alternatives: false,
+    );
+    if (navigation == _navigation) {
+      _route = draft.ready(options);
+      notifyListeners();
+    }
+    return options.first;
+  }
+
   @override
   void dispose() {
+    _stopNavigation();
     _addressRequest++;
     _routeRequest++;
     search.dispose();

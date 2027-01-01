@@ -30,6 +30,12 @@ ThemeData buildAppTheme() {
     scaffoldBackgroundColor: AppColors.mapLand,
     // The map labels have no extra letter spacing either.
     textTheme: const TextTheme(
+      headlineMedium: TextStyle(
+        fontSize: 28,
+        height: 1.2,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w500,
+      ),
       titleLarge: TextStyle(
         fontSize: 22,
         height: 1.25,

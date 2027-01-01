@@ -40,13 +40,32 @@ class RouteStep {
     required this.maneuver,
     required this.instruction,
     required this.meters,
+    required this.duration,
     required this.position,
-  });
+    required this.pathIndex,
+    String? spokenEarly,
+    String? spoken,
+    this.spokenAfter,
+  }) : spokenEarly = spokenEarly ?? instruction,
+       spoken = spoken ?? instruction;
 
   final Maneuver maneuver;
   final String instruction;
+
+  /// From this maneuver to the next one, like [duration].
   final double meters;
+  final Duration duration;
+
   final Geographic position;
+
+  /// Where [position] is in [RouteOption.path].
+  final int pathIndex;
+
+  /// The instruction to read out well ahead of the maneuver, right before it
+  /// and, if there is something to say, once it is done.
+  final String spokenEarly;
+  final String spoken;
+  final String? spokenAfter;
 }
 
 enum Maneuver {

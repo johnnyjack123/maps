@@ -31,23 +31,27 @@ Place? placeFromFeature(RenderedFeature feature) {
 }
 
 /// The lines of [route] for the route source of the map style.
-Map<String, Object?> routeFeatures(RouteDraft? route) => _collection([
+Map<String, Object?> routeFeatures(
+  RouteDraft? route, {
+  bool withAlternatives = true,
+}) => _collection([
   if (route != null)
     for (final (index, option) in route.options.indexed)
-      {
-        'type': 'Feature',
-        'properties': {
-          'option': index,
-          'selected': index == route.selected,
-          'mode': route.mode.name,
+      if (withAlternatives || index == route.selected)
+        {
+          'type': 'Feature',
+          'properties': {
+            'option': index,
+            'selected': index == route.selected,
+            'mode': route.mode.name,
+          },
+          'geometry': {
+            'type': 'LineString',
+            'coordinates': [
+              for (final point in option.path) [point.lon, point.lat],
+            ],
+          },
         },
-        'geometry': {
-          'type': 'LineString',
-          'coordinates': [
-            for (final point in option.path) [point.lon, point.lat],
-          ],
-        },
-      },
 ]);
 
 /// The start and the pin for the pin source of the map style.
@@ -57,8 +61,10 @@ Map<String, Object?> pinFeatures(MapsSession session) {
     if (route == null)
       if (session.place case final place?) _pin('pin', place),
     if (route != null) ...[
-      // The dot of the user's position already marks the start.
-      if (route.stops.first case final start? when !start.isMyLocation)
+      // The position of the user already marks the start, and covers it once
+      // they are on the way.
+      if (route.stops.first case final start?
+          when !start.isMyLocation && session.navigation == null)
         _pin('start', start),
       if (route.stops.last case final end? when !end.isMyLocation)
         _pin('pin', end),

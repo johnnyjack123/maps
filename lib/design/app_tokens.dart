@@ -69,6 +69,13 @@ abstract final class AppSizes {
   /// Map that stays visible above a sheet that is pulled up all the way.
   static const double mapStrip = 72;
 
+  /// The next maneuver during navigation, readable at arm's length.
+  static const double maneuverIcon = 48;
+  static const double navigationArrow = 52;
+
+  /// The widest that the navigation column gets beside the map.
+  static const double navigationShare = 0.45;
+
   /// Space between a route and the edges of the visible map.
   static const double routeMargin = 48;
 }
@@ -84,6 +91,10 @@ abstract final class AppDurations {
   static const Duration camera = Duration(milliseconds: 900);
   static const Duration cameraShort = Duration(milliseconds: 280);
   static const Duration message = Duration(seconds: 6);
+
+  /// As long as the pause between two positions, so that the map never stops
+  /// during navigation.
+  static const Duration ride = Duration(seconds: 1);
 }
 
 /// Widths at which the layout changes.

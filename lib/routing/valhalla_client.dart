@@ -14,19 +14,28 @@ class ValhallaClient {
   /// Up to three routes through [stops], the fastest first.
   ///
   /// [language] is a tag such as `de-DE`; it sets the language of the steps.
+  /// With the [heading] of somebody on the move, in degrees, the route starts
+  /// in that direction instead of asking for a U-turn.
   Future<List<RouteOption>> route(
     List<Geographic> stops, {
     required TravelMode mode,
     required String language,
+    double? heading,
+    bool alternatives = true,
   }) async {
     final json = await _client.post(
       Uri.parse('$baseUrl/route'),
       {
         'locations': [
-          for (final stop in stops) {'lat': stop.lat, 'lon': stop.lon},
+          for (final (index, stop) in stops.indexed)
+            {
+              'lat': stop.lat,
+              'lon': stop.lon,
+              if (index == 0) 'heading': ?heading?.round(),
+            },
         ],
         'costing': mode.costing,
-        'alternates': 2,
+        'alternates': alternatives ? 2 : 0,
         'units': 'kilometers',
         'language': language,
       },
@@ -67,7 +76,12 @@ class ValhallaClient {
             maneuver: Maneuver.fromValhalla(step['type'] as int),
             instruction: step['instruction'] as String,
             meters: meters,
+            duration: _seconds(step['time']),
             position: shape[step['begin_shape_index'] as int],
+            pathIndex: path.length + (step['begin_shape_index'] as int),
+            spokenEarly: step['verbal_transition_alert_instruction'] as String?,
+            spoken: step['verbal_pre_transition_instruction'] as String?,
+            spokenAfter: step['verbal_post_transition_instruction'] as String?,
           ),
         );
         if (step['street_names'] case [final String road, ...]) {
@@ -88,7 +102,7 @@ class ValhallaClient {
         east: _number(summary['max_lon']),
         north: _number(summary['max_lat']),
       ),
-      duration: Duration(seconds: _number(summary['time']).round()),
+      duration: _seconds(summary['time']),
       meters: total,
       steps: steps,
       via: [for (final road in roads.take(2)) road.key],
@@ -96,6 +110,9 @@ class ValhallaClient {
   }
 
   static double _number(Object? value) => (value! as num).toDouble();
+
+  static Duration _seconds(Object? value) =>
+      Duration(seconds: _number(value).round());
 }
 
 /// Decodes a polyline with six decimal digits, the format of Valhalla.

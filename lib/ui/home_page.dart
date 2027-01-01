@@ -10,9 +10,11 @@ import '../l10n/app_strings.dart';
 import '../links/map_link.dart';
 import '../map/map_commands.dart';
 import '../map/map_view.dart';
+import '../navigation/navigation.dart';
 import '../routing/route_draft.dart';
 import 'floating_card.dart';
 import 'map_buttons.dart';
+import 'navigation_view.dart';
 import 'place_card.dart';
 import 'route_header.dart';
 import 'route_results.dart';
@@ -125,10 +127,17 @@ class _HomePageState extends State<HomePage> {
         // The map must not shrink and jump while the keyboard opens.
         resizeToAvoidBottomInset: false,
         body: LayoutBuilder(
-          builder: (context, constraints) =>
-              constraints.maxWidth >= AppBreakpoints.wide
-              ? _wide(context)
-              : _narrow(context, constraints.maxHeight),
+          builder: (context, constraints) => switch (_session.navigation) {
+            final navigation? => _navigating(
+              context,
+              navigation,
+              constraints.biggest,
+            ),
+            null when constraints.maxWidth >= AppBreakpoints.wide => _wide(
+              context,
+            ),
+            null => _narrow(context, constraints.maxHeight),
+          },
         ),
       ),
     ),
@@ -302,6 +311,79 @@ class _HomePageState extends State<HomePage> {
           left: AppSpacing.s,
           right: AppSpacing.s,
           child: _header(),
+        ),
+      ],
+    );
+  }
+
+  /// The next maneuver above the map and the rest of the way below it. A phone
+  /// held sideways has both beside the map.
+  Widget _navigating(BuildContext context, Navigation navigation, Size size) {
+    final safe = MediaQuery.paddingOf(context);
+    final isBeside =
+        size.width >= AppBreakpoints.phone && size.width > size.height;
+    final banner = SizeReporter(
+      key: _headerKey,
+      onSize: (size) => setState(() => _headerHeight = size.height),
+      child: NavigationBanner(navigation: navigation),
+    );
+    final panel = NavigationPanel(session: _session, navigation: navigation);
+    final buttons = NavigationButtons(navigation: navigation);
+    if (isBeside) {
+      _setSheetHeight(0);
+      final width = min(
+        AppSizes.panelWidth,
+        size.width * AppSizes.navigationShare,
+      );
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: _map(
+              EdgeInsets.only(left: safe.left + AppSpacing.l + width),
+            ),
+          ),
+          PositionedDirectional(
+            start: safe.left + AppSpacing.l,
+            top: safe.top + AppSpacing.l,
+            bottom: safe.bottom + AppSpacing.l,
+            width: width,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(child: SingleChildScrollView(child: banner)),
+                const SizedBox(height: AppSpacing.s),
+                FloatingCard(child: panel),
+              ],
+            ),
+          ),
+          PositionedDirectional(
+            end: safe.right + AppSpacing.l,
+            bottom: safe.bottom + AppSpacing.l + AppSizes.touchTarget,
+            child: buttons,
+          ),
+        ],
+      );
+    }
+    _setSheetHeight(_cardHeight);
+    final top = safe.top + AppSpacing.s;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: _map(
+            EdgeInsets.only(top: top + _headerHeight, bottom: _cardHeight),
+          ),
+        ),
+        PositionedDirectional(
+          end: AppSpacing.m,
+          bottom: _cardHeight + AppSpacing.l + AppSizes.touchTarget,
+          child: buttons,
+        ),
+        _bottomCard(size.height, panel),
+        Positioned(
+          top: top,
+          left: AppSpacing.s,
+          right: AppSpacing.s,
+          child: banner,
         ),
       ],
     );

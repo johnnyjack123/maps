@@ -101,6 +101,20 @@ String failureText(AppStrings strings, ServiceFailure failure, String mode) =>
       ServiceFailure.unexpected => strings.failureUnexpected,
     };
 
+void showLocationProblem(
+  ScaffoldMessengerState messenger,
+  AppStrings strings,
+  LocationStatus status,
+) {
+  final problem = locationProblem(strings, status);
+  if (problem == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(content: Text(problem), duration: AppDurations.message),
+    );
+}
+
 /// Why there is no position, or null while nothing is wrong.
 String? locationProblem(AppStrings strings, LocationStatus status) =>
     switch (status) {

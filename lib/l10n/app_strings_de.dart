@@ -159,6 +159,80 @@ class AppStringsDe extends AppStrings {
   String get reportMapError => 'Kartenfehler melden';
 
   @override
+  String get navigationStart => 'Starten';
+
+  @override
+  String get navigationEnd => 'Beenden';
+
+  @override
+  String get navigationDone => 'Fertig';
+
+  @override
+  String get navigationArrived => 'Du hast dein Ziel erreicht.';
+
+  @override
+  String get navigationWaiting =>
+      'Warte auf ein genaues GPS-Signal. Bleibt das so, erlaube der App den genauen Standort.';
+
+  @override
+  String get navigationRerouting => 'Neue Route wird berechnet';
+
+  @override
+  String get navigationRerouteFailed =>
+      'Keine neue Route geladen. Der nächste Versuch läuft automatisch.';
+
+  @override
+  String get navigationNow => 'Jetzt';
+
+  @override
+  String get navigationThen => 'Danach';
+
+  @override
+  String navigationArrivalTime(String distance, String time) {
+    return '$distance · Ankunft $time';
+  }
+
+  @override
+  String get navigationMute => 'Ansagen ausschalten';
+
+  @override
+  String get navigationUnmute => 'Ansagen einschalten';
+
+  @override
+  String get navigationNoVoice =>
+      'Für Ansagen fehlt eine deutsche Stimme. Installiere sie in den Einstellungen deines Handys unter „Sprachausgabe“.';
+
+  @override
+  String get navigationCenter => 'Zentrieren';
+
+  @override
+  String get navigationNotice => 'Navigation läuft';
+
+  @override
+  String get navigationNoticeText => 'Tippe, um die Karte zu öffnen.';
+
+  @override
+  String speakAhead(String distance, String instruction) {
+    return 'In $distance: $instruction';
+  }
+
+  @override
+  String speakMeters(int meters) {
+    return '$meters Metern';
+  }
+
+  @override
+  String speakKilometers(int halves, String kilometers) {
+    String _temp0 = intl.Intl.pluralLogic(
+      halves,
+      locale: localeName,
+      other: '$kilometers Kilometern',
+      two: 'einem Kilometer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get mapCredits => 'Quellen der Karte';
 
   @override

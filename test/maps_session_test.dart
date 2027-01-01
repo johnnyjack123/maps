@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -6,6 +7,7 @@ import 'package:maplibre/maplibre.dart';
 import 'package:maps/app/maps_session.dart';
 import 'package:maps/links/map_link.dart';
 import 'package:maps/location/location_controller.dart';
+import 'package:maps/navigation/navigation.dart';
 import 'package:maps/places/place.dart';
 import 'package:maps/places/place_search.dart';
 import 'package:maps/routing/route_draft.dart';
@@ -199,5 +201,99 @@ void main() {
     expect(session.route!.stops.first!.name, 'Start');
     expect(session.route!.stops.last, _museum);
     await pumpEventQueue();
+  });
+
+  group('navigation', () {
+    late FakeLocation location;
+    late FakeDevice device;
+
+    /// A session with a route that starts where the device is.
+    Future<MapsSession> plan() async {
+      location = FakeLocation(position: _here, status: LocationStatus.on);
+      device = FakeDevice();
+      final session = services.session(location: location, device: device)
+        ..openRoute(destination: _museum);
+      await pumpEventQueue();
+      return session;
+    }
+
+    test('follows the device closely until it ends', () async {
+      final session = await plan();
+      expect(await session.startNavigation(), isTrue);
+      expect(location.tracking, isNotNull);
+      expect(session.navigation!.route, session.route!.option);
+      // The map is for looking at the way only.
+      session
+        ..tapMap(_here, _museum)
+        ..selectOption(1);
+      expect((session.place, session.route!.selected), (null, 0));
+
+      session.back();
+      expect(session.navigation, isNull);
+      expect(session.route!.status, RouteStatus.ready);
+      expect(session.focus.value, isA<FocusRoute>());
+      expect(location.tracking, isNull);
+      expect(device.isScreenKeptOn, isFalse);
+    });
+
+    test('a position beside the route plans a new one from there', () async {
+      final session = await plan();
+      session.selectOption(1);
+      await session.startNavigation();
+      const elsewhere = Geographic(lon: 13.9, lat: 51.2);
+      location.moveTo(
+        const DeviceLocation(position: elsewhere, heading: 90.4, speed: 9),
+      );
+      await pumpEventQueue();
+      final body = jsonDecode(services.requests.last.body) as Map;
+      expect(body['alternates'], 0);
+      expect(body['locations'], [
+        {'lat': 51.2, 'lon': 13.9, 'heading': 90},
+        {'lat': _museum.position.lat, 'lon': _museum.position.lon},
+      ]);
+      expect(session.route!.stops.first!.position, elsewhere);
+      expect(session.route!.stops.last, _museum);
+      expect(session.navigation!.route, session.route!.option);
+      session.endNavigation();
+    });
+
+    test('needs the position of the device', () async {
+      final session =
+          services.session(
+            location: location = FakeLocation()
+              ..answerStatus = LocationStatus.denied,
+          )..openLink(
+            MapLink.find(
+              'jjmaps://route?by=car&stop=51,13.7,Hier&stop=51.16,13.47,Dom',
+            )!,
+          );
+      await pumpEventQueue();
+      expect(await session.startNavigation(), isFalse);
+      expect(session.navigation, isNull);
+      expect(session.isStartingNavigation, isFalse);
+      expect(location.tracking, isNull);
+    });
+
+    test('a link ends it', () async {
+      final session = await plan();
+      await session.startNavigation();
+      session.openLink(MapLink.find('jjmaps://place?at=51.04,13.73,Hbf')!);
+      expect((session.navigation, session.route), (null, null));
+      expect(location.tracking, isNull);
+      await pumpEventQueue();
+    });
+
+    test('arriving gives the battery a rest', () async {
+      final session = await plan();
+      await session.startNavigation();
+      location.moveTo(
+        DeviceLocation(position: session.route!.option!.path.last),
+      );
+      await pumpEventQueue();
+      expect(session.navigation!.status, NavigationStatus.arrived);
+      expect(location.tracking, isNull);
+      expect(device.isScreenKeptOn, isFalse);
+      session.back();
+    });
   });
 }

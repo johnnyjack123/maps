@@ -355,6 +355,120 @@ abstract class AppStrings {
   /// **'Kartenfehler melden'**
   String get reportMapError;
 
+  /// No description provided for @navigationStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten'**
+  String get navigationStart;
+
+  /// No description provided for @navigationEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get navigationEnd;
+
+  /// No description provided for @navigationDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get navigationDone;
+
+  /// No description provided for @navigationArrived.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast dein Ziel erreicht.'**
+  String get navigationArrived;
+
+  /// No description provided for @navigationWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf ein genaues GPS-Signal. Bleibt das so, erlaube der App den genauen Standort.'**
+  String get navigationWaiting;
+
+  /// No description provided for @navigationRerouting.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Route wird berechnet'**
+  String get navigationRerouting;
+
+  /// No description provided for @navigationRerouteFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine neue Route geladen. Der nächste Versuch läuft automatisch.'**
+  String get navigationRerouteFailed;
+
+  /// No description provided for @navigationNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt'**
+  String get navigationNow;
+
+  /// No description provided for @navigationThen.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach'**
+  String get navigationThen;
+
+  /// No description provided for @navigationArrivalTime.
+  ///
+  /// In de, this message translates to:
+  /// **'{distance} · Ankunft {time}'**
+  String navigationArrivalTime(String distance, String time);
+
+  /// No description provided for @navigationMute.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansagen ausschalten'**
+  String get navigationMute;
+
+  /// No description provided for @navigationUnmute.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansagen einschalten'**
+  String get navigationUnmute;
+
+  /// No description provided for @navigationNoVoice.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Ansagen fehlt eine deutsche Stimme. Installiere sie in den Einstellungen deines Handys unter „Sprachausgabe“.'**
+  String get navigationNoVoice;
+
+  /// No description provided for @navigationCenter.
+  ///
+  /// In de, this message translates to:
+  /// **'Zentrieren'**
+  String get navigationCenter;
+
+  /// No description provided for @navigationNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Navigation läuft'**
+  String get navigationNotice;
+
+  /// No description provided for @navigationNoticeText.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe, um die Karte zu öffnen.'**
+  String get navigationNoticeText;
+
+  /// No description provided for @speakAhead.
+  ///
+  /// In de, this message translates to:
+  /// **'In {distance}: {instruction}'**
+  String speakAhead(String distance, String instruction);
+
+  /// No description provided for @speakMeters.
+  ///
+  /// In de, this message translates to:
+  /// **'{meters} Metern'**
+  String speakMeters(int meters);
+
+  /// No description provided for @speakKilometers.
+  ///
+  /// In de, this message translates to:
+  /// **'{halves, plural, =2{einem Kilometer} other{{kilometers} Kilometern}}'**
+  String speakKilometers(int halves, String kilometers);
+
   /// No description provided for @mapCredits.
   ///
   /// In de, this message translates to:

@@ -7,6 +7,7 @@ import 'app/maps_session.dart';
 import 'design/app_theme.dart';
 import 'l10n/app_strings.dart';
 import 'location/location_controller.dart';
+import 'navigation/guidance_device.dart';
 import 'places/photon_client.dart';
 import 'routing/valhalla_client.dart';
 import 'services/json_client.dart';
@@ -21,6 +22,7 @@ void main() {
         places: PhotonClient(client),
         routes: ValhallaClient(client),
         location: LocationController(),
+        device: GuidanceDevice(),
       ),
       links: AppLinks().stringLinkStream,
     ),

@@ -7,6 +7,7 @@ import '../l10n/app_strings.dart';
 import '../location/location_controller.dart';
 import '../map/map_commands.dart';
 import 'floating_card.dart';
+import 'round_button.dart';
 import 'status_message.dart';
 
 /// North, position and zoom, stacked at the edge of the map.
@@ -33,13 +34,7 @@ class MapButtons extends StatelessWidget {
     if (position != null) {
       return commands.show(position, minZoom: _positionZoom);
     }
-    if (locationProblem(strings, location.status) case final problem?) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(problem), duration: AppDurations.message),
-        );
-    }
+    showLocationProblem(messenger, strings, location.status);
   }
 
   @override
@@ -53,7 +48,7 @@ class MapButtons extends StatelessWidget {
           valueListenable: commands.bearing,
           builder: (context, bearing, _) => bearing.abs() < 0.5
               ? const SizedBox.shrink()
-              : _RoundButton(
+              : RoundButton(
                   label: strings.mapNorth,
                   onPressed: commands.faceNorth,
                   child: Transform.rotate(
@@ -67,7 +62,7 @@ class MapButtons extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: location,
-          builder: (context, _) => _RoundButton(
+          builder: (context, _) => RoundButton(
             label: strings.mapLocate,
             onPressed: () => _locate(context),
             child: switch (location.status) {
@@ -108,30 +103,4 @@ class MapButtons extends StatelessWidget {
       ],
     );
   }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.label,
-    required this.onPressed,
-    required this.child,
-  });
-
-  final String label;
-  final VoidCallback onPressed;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => FloatingCard(
-    borderRadius: BorderRadius.circular(AppSizes.touchTarget),
-    child: IconButton(
-      tooltip: label,
-      onPressed: onPressed,
-      constraints: const BoxConstraints.tightFor(
-        width: AppSizes.touchTarget,
-        height: AppSizes.touchTarget,
-      ),
-      icon: child,
-    ),
-  );
 }
