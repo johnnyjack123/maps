@@ -68,7 +68,9 @@ for i in $(seq 12); do
   adb emu geo fix "$lon" "$(awk "BEGIN { print $lat + $i * 0.00015 }")" 170 9 27 < /dev/null > /dev/null
   sleep 1
 done
-sleep 3
+# The emulator draws the map about twice a second, so the line of the new route
+# needs a while to appear.
+sleep 15
 shot rerouted
 
 tap Beenden
